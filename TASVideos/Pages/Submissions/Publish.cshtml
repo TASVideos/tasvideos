@@ -62,7 +62,7 @@
 				<span id="obsoleted-by"></span>
 			</fieldset>
 			<fieldset>
-				<div class="p-1 text-danger" condition="useAuthorEncode">Author has requested to use their encode</div>
+				<div class="p-1 text-warning" condition="useAuthorEncode">Author has requested to use their encode</div>
 				<label asp-for="Submission.OnlineWatchingUrl">Online-watching URL</label>
 				<input condition="!useAuthorEncode" asp-for="Submission.OnlineWatchingUrl" />
 				<input condition="useAuthorEncode" asp-for="Submission.OnlineWatchingUrl" readonly />
