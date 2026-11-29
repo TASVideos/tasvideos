@@ -23,6 +23,7 @@ public class ListUrlsModelTests : TestDbBase
 		_youtubeSync = Substitute.For<IYoutubeSync>();
 		_publicationMaintenanceLogger = Substitute.For<IPublicationMaintenanceLogger>();
 		_page = new ListUrlsModel(
+			_db,
 			_publications,
 			_publisher,
 			_youtubeSync,
@@ -40,23 +41,24 @@ public class ListUrlsModelTests : TestDbBase
 	[TestMethod]
 	public async Task OnGet_Publication_ReturnsPublication()
 	{
-		const int pubId = 123;
-		const string pubTitle = "Publication Title";
-		_publications.GetTitle(pubId).Returns(pubTitle);
 		const string url1 = "Test1";
 		const string url2 = "Test2";
-		_publications.GetUrls(pubId).Returns([
-			new PublicationUrl { PublicationId = pubId, Url = url1 },
-			new PublicationUrl { PublicationId = pubId, Url = url2 }
+		var pub = _db.AddPublication().Entity;
+		_db.AddStreamingUrl(pub, "Test1");
+		_db.AddStreamingUrl(pub, "Test2");
+		await _db.SaveChangesAsync();
+		_publications.GetUrls(pub.Id).Returns([
+			new PublicationUrl { PublicationId = pub.Id, Url = url1 },
+			new PublicationUrl { PublicationId = pub.Id, Url = url2 }
 		]);
-		_page.PublicationId = pubId;
+		_page.PublicationId = pub.Id;
 
 		var actual = await _page.OnGet();
 
 		Assert.IsInstanceOfType<PageResult>(actual);
-		Assert.AreEqual(pubTitle, _page.Title);
+		Assert.AreEqual(pub.Title, _page.Title);
 		Assert.HasCount(2, _page.CurrentUrls);
-		Assert.IsTrue(_page.CurrentUrls.All(u => u.PublicationId == pubId));
+		Assert.IsTrue(_page.CurrentUrls.All(u => u.PublicationId == pub.Id));
 		Assert.AreEqual(1, _page.CurrentUrls.Count(u => u.Url == url1));
 		Assert.AreEqual(1, _page.CurrentUrls.Count(u => u.Url == url2));
 	}

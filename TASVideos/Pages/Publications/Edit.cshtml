@@ -36,12 +36,19 @@
 		</tr>
 	}
 </standard-table>
-<top-button-bar>
-	<edit-link permission="EditPublicationFiles"
-	   asp-page="Urls/List"
-	   asp-route-publicationId="@Model.Id"
-	   class="btn-sm"></edit-link>
-</top-button-bar>
+<div class="d-flex" >
+	<label style="flex-grow: 1" class="p-2 text-warning">
+		<span condition="@Model.Publication.UseAuthorOnlineWatchingUrl">The author has requested their streaming URL be used</span>
+	</label>
+	<top-button-bar>
+
+		<edit-link permission="EditPublicationFiles"
+					asp-page="Urls/List"
+					asp-route-publicationId="@Model.Id"
+					class="btn-sm"></edit-link>
+	</top-button-bar>
+</div>
+
 <standard-table>
 	<table-head columns="Type,URL,Name"></table-head>
 	@foreach (var url in Model.Publication.Urls.OrderBy(f => f.Type).ThenBy(f => f.DisplayName))

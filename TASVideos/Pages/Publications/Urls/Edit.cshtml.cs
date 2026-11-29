@@ -37,15 +37,25 @@ public class EditUrlsModel(
 	[BindProperty]
 	public PublicationUrlType Type { get; set; }
 
+	public bool UseAuthorOnlineWatchingUrl { get; set; }
+
 	public async Task<IActionResult> OnGet()
 	{
-		var title = await publications.GetTitle(PublicationId);
-		if (title is null)
+		var pubData = await db.Publications.Select(p =>
+			new
+			{
+				p.Id,
+				p.Title,
+				p.Submission!.UseAuthorOnlineWatchingUrl
+			})
+			.SingleOrDefaultAsync(p => p.Id == PublicationId);
+		if (pubData is null)
 		{
 			return NotFound();
 		}
 
-		Title = title;
+		Title = pubData.Title;
+		UseAuthorOnlineWatchingUrl = pubData.UseAuthorOnlineWatchingUrl ?? false;
 		CurrentUrls = await publications.GetUrls(PublicationId);
 
 		if (!UrlId.HasValue)
@@ -81,6 +91,7 @@ public class EditUrlsModel(
 		}
 
 		CurrentUrls = publication.PublicationUrls;
+		UseAuthorOnlineWatchingUrl = publication.Submission!.UseAuthorOnlineWatchingUrl ?? false;
 
 		if (CurrentUrls.Any(u => u.Type == Type && u.Url == CurrentUrl && u.Id != UrlId))
 		{

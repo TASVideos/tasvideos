@@ -41,6 +41,7 @@ public class EditModel(
 				ExternalAuthors = p.AdditionalAuthors,
 				Metric = p.Metric,
 				MetricValue = p.MetricValue,
+				UseAuthorOnlineWatchingUrl = p.Submission!.UseAuthorOnlineWatchingUrl ?? false,
 				Urls = p.PublicationUrls
 					.Select(u => new PublicationUrlDisplay(
 						u.Id, u.Url!, u.Type, u.DisplayName))
@@ -160,6 +161,7 @@ public class EditModel(
 
 		[DoNotTrim]
 		public string Markup { get; set; } = "";
+		public bool UseAuthorOnlineWatchingUrl { get; init; }
 		public List<PublicationUrlDisplay> Urls { get; init; } = [];
 	}
 

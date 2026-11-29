@@ -12,6 +12,7 @@
 	<back-link permission="EditPublicationMetaData" asp-page="/Publications/Edit" asp-route-id="@Model.PublicationId" name-override="Back to Edit"></back-link>
 	<add-link asp-page="Edit" permission="EditPublicationFiles" asp-route-publicationId="@Model.PublicationId"></add-link>
 </top-button-bar>
+<label condition="@Model.UseAuthorOnlineWatchingUrl" class="text-warning">The author has requested their streaming URL be used</label>
 <standard-table condition="Model.CurrentUrls.Any()">
 	<table-head columns="Type,URL,Name,Actions"></table-head>
 	@foreach (var url in Model.CurrentUrls.OrderBy(u => u.Type).ThenBy(u => u.DisplayName))
