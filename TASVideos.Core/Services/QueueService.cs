@@ -727,7 +727,11 @@ internal class QueueService(
 				GameGoalId = submission.GameGoalId
 			};
 
-			publication.PublicationUrls.AddStreaming(request.OnlineWatchingUrl, "");
+			if (!string.IsNullOrWhiteSpace(request.OnlineWatchingUrl))
+			{
+				publication.PublicationUrls.AddStreaming(request.OnlineWatchingUrl, "");
+			}
+
 			if (!string.IsNullOrWhiteSpace(request.MirrorSiteUrl))
 			{
 				publication.PublicationUrls.AddMirror(request.MirrorSiteUrl);
@@ -769,7 +773,7 @@ internal class QueueService(
 			await tva.PostSubmissionPublished(request.SubmissionId, publication.Id);
 			await dbTransaction.CommitAsync();
 
-			if (youtubeSync.IsYoutubeUrl(request.OnlineWatchingUrl))
+			if (!string.IsNullOrWhiteSpace(request.OnlineWatchingUrl) && youtubeSync.IsYoutubeUrl(request.OnlineWatchingUrl))
 			{
 				var video = new YoutubeVideo(
 					publication.Id,
@@ -1045,7 +1049,7 @@ public record PublishSubmissionRequest(
 	string MovieDescription,
 	string MovieFilename,
 	string MovieExtension,
-	string OnlineWatchingUrl,
+	string? OnlineWatchingUrl,
 	string? AlternateOnlineWatchingUrl,
 	string? AlternateOnlineWatchUrlName,
 	string? MirrorSiteUrl,

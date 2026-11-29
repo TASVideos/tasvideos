@@ -135,7 +135,7 @@ public class PublishModel(
 
 		[Url]
 		[StringLength(500)]
-		public string OnlineWatchingUrl { get; init; } = "";
+		public string? OnlineWatchingUrl { get; init; }
 
 		[Url]
 		[StringLength(500)]
