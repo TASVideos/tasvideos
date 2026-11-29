@@ -104,6 +104,7 @@ public class NukeModel(ApplicationDbContext db, IUserMaintenanceLogger userMaint
 			.IncludeTitleTables()
 			.ForAuthor(user.Id)
 			.ToListAsync();
+
 		foreach (var sub in subs)
 		{
 			sub.GenerateTitle();

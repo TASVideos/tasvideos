@@ -410,7 +410,13 @@ internal class UserManager(
 
 		// Update publication titles
 		var pubsToUpdate = await db.Publications
-			.IncludeTitleTables()
+			.Include(p => p.Authors)
+			.ThenInclude(pa => pa.Author)
+			.Include(p => p.System)
+			.Include(p => p.SystemFrameRate)
+			.Include(p => p.Game)
+			.Include(p => p.GameVersion)
+			.Include(p => p.GameGoal)
 			.Where(p => p.Authors.Any(pa => pa.UserId == user.Id))
 			.ToListAsync();
 		foreach (var pub in pubsToUpdate)
