@@ -19,6 +19,7 @@
 
 <form client-side-validation="true" method="post">
 	<input type="hidden" asp-for="Title" />
+	<label condition="@Model.UseAuthorOnlineWatchingUrl" class="text-warning">The author has requested their streaming URL be used</label>
 	<row>
 		<column lg="6">
 			<fieldset>
