@@ -4,6 +4,7 @@ namespace TASVideos.Pages.Publications.Urls;
 
 [RequirePermission(PermissionTo.EditPublicationFiles)]
 public class ListUrlsModel(
+	ApplicationDbContext db,
 	IPublications publications,
 	IExternalMediaPublisher publisher,
 	IYoutubeSync youtubeSync,
@@ -14,18 +15,27 @@ public class ListUrlsModel(
 	public int PublicationId { get; set; }
 
 	public string Title { get; set; } = "";
+	public bool UseAuthorOnlineWatchingUrl { get; set; }
 
 	public ICollection<PublicationUrl> CurrentUrls { get; set; } = [];
 
 	public async Task<IActionResult> OnGet()
 	{
-		var title = await publications.GetTitle(PublicationId);
-		if (title is null)
+		var pubData = await db.Publications.Select(p =>
+				new
+				{
+					p.Id,
+					p.Title,
+					p.Submission!.UseAuthorOnlineWatchingUrl
+				})
+			.SingleOrDefaultAsync(p => p.Id == PublicationId);
+		if (pubData is null)
 		{
 			return NotFound();
 		}
 
-		Title = title;
+		Title = pubData.Title;
+		UseAuthorOnlineWatchingUrl = pubData.UseAuthorOnlineWatchingUrl ?? false;
 		CurrentUrls = await publications.GetUrls(PublicationId);
 
 		return Page();
