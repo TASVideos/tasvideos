@@ -48,7 +48,7 @@
 	{
 		var showPublicationClass = !string.IsNullOrWhiteSpace(item.IntendedClass) && item.IntendedClass != "Standard";
 		var hoursRemaining = QueueService.HoursRemainingForJudging(item);
-		var showPublisher = item.Publisher is not null && item.Status == SubmissionStatus.PublicationUnderway;
+		var showPublisher = item.Publisher is not null && (item.Status is SubmissionStatus.PublicationUnderway or SubmissionStatus.Published);
 		var showJudge = item.Judge is not null && !showPublisher;
 		<tr>
 			<td>@item.System</td>
