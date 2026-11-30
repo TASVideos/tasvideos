@@ -3,7 +3,6 @@ using TASVideos.Core.Services;
 using TASVideos.Core.Services.ExternalMediaPublisher;
 using TASVideos.Data.Entity.Forum;
 using TASVideos.Pages.Forum.Posts;
-using TASVideos.Services;
 
 namespace TASVideos.RazorPages.Tests.Pages.Forum.Posts;
 
@@ -23,7 +22,7 @@ public class CreateModelTests : BasePageModelTests
 		_topicWatcher = Substitute.For<ITopicWatcher>();
 		_forumService = Substitute.For<IForumService>();
 		_forumService.UserAvatars(Arg.Any<int>()).Returns(new AvatarUrls(null, null));
-		_model = new CreateModel(_userManager, _publisher, _db, _topicWatcher, _forumService)
+		_model = new CreateModel(_userManager, _db, _topicWatcher, _forumService, new ForumPostService(_db, _publisher, _forumService, _userManager, _topicWatcher))
 		{
 			PageContext = TestPageContext()
 		};
