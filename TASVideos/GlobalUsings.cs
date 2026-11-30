@@ -5,6 +5,7 @@ global using Microsoft.AspNetCore.Mvc.Rendering;
 global using Microsoft.EntityFrameworkCore;
 global using TASVideos.Core;
 global using TASVideos.Core.Services;
+global using TASVideos.Core.Services.ExternalMediaPublisher;
 global using TASVideos.Data;
 global using TASVideos.Data.Entity;
 global using TASVideos.Extensions;

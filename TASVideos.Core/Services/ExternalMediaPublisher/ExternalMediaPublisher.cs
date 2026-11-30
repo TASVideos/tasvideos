@@ -1,7 +1,7 @@
-using TASVideos.Core.Services.ExternalMediaPublisher;
+using Microsoft.AspNetCore.Http;
 using TASVideos.Core.Settings;
 
-namespace TASVideos.Services;
+namespace TASVideos.Core.Services.ExternalMediaPublisher;
 
 /// <summary>
 /// Provides a mechanism for sending posts to a variety of external resources

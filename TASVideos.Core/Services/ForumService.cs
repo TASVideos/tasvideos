@@ -198,11 +198,11 @@ internal class ForumService(
 		CacheLatestPost(post.ForumId, new LatestPost(forumPost.Id, forumPost.CreateTimestamp, post.PosterName));
 		CacheNewPostActivity(post.ForumId, post.TopicId, forumPost.Id, forumPost.CreateTimestamp);
 
-		if (post.WatchTopic)
+		if (post.WatchTopic == true)
 		{
 			await topicWatcher.WatchTopic(post.TopicId, post.PosterId, canSeeRestricted: true);
 		}
-		else
+		else if (post.WatchTopic == false)
 		{
 			await topicWatcher.UnwatchTopic(post.TopicId, post.PosterId);
 		}
@@ -393,7 +393,7 @@ public record PostCreate(
 	string PosterName,
 	ForumPostMood Mood,
 	string IpAddress,
-	bool WatchTopic);
+	bool? WatchTopic);
 
 public record AvatarUrls(string? Avatar, string? MoodBase)
 {

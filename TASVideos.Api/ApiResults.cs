@@ -33,6 +33,21 @@ internal static class ApiResults
 		return null;
 	}
 
+	public static IResult? AuthorizeAny(IEnumerable<PermissionTo> permissions, HttpContext context)
+	{
+		if (!context.User.IsLoggedIn())
+		{
+			return Unauthorized();
+		}
+
+		if (!context.User.HasAny(permissions))
+		{
+			return Forbid();
+		}
+
+		return null;
+	}
+
 	public static IResult BadRequest()
 		=> Results.Json(new { Title = "Bad Request", Status = 400 }, statusCode: 400);
 

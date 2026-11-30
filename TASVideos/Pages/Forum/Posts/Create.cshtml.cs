@@ -5,10 +5,10 @@ namespace TASVideos.Pages.Forum.Posts;
 [RequirePermission(PermissionTo.CreateForumPosts)]
 public class CreateModel(
 	IUserManager userManager,
-	IExternalMediaPublisher publisher,
 	ApplicationDbContext db,
 	ITopicWatcher topicWatcher,
-	IForumService forumService)
+	IForumService forumService,
+	IForumPostService forumPostService)
 	: BaseForumModel
 {
 	[FromRoute]
@@ -121,45 +121,13 @@ public class CreateModel(
 			return Page();
 		}
 
-		var topic = await db.ForumTopics
-			.Include(t => t.Forum)
-			.SingleOrDefaultAsync(t => t.Id == TopicId);
-
-		if (topic is null || (topic.Forum!.Restricted && !User.Has(PermissionTo.SeeRestrictedForums)))
+		var result = await forumPostService.Create(User, new NewForumPost(TopicId, Subject, Text, Mood, WatchTopic, IpAddress));
+		return result.Status switch
 		{
-			return NotFound();
-		}
-
-		if (topic.IsLocked && !User.Has(PermissionTo.PostInLockedTopics))
-		{
-			return AccessDenied();
-		}
-
-		var id = await forumService.CreatePost(new PostCreate(
-			topic.ForumId, TopicId, Subject, Text, user.Id, user.UserName, Mood, IpAddress, WatchTopic));
-
-		var mood = Mood != ForumPostMood.Normal ? $" (Mood: {Mood})" : "";
-		var subject = string.IsNullOrWhiteSpace(Subject) ? "" : $" ({Subject})";
-		if (!topic.Forum.Restricted && topic.ContentType != ForumTopicContentType.Regular)
-		{
-			await publisher.AnnounceNewsPost(
-				$"[News Post]({{0}}) by {user.UserName}{mood}",
-				$"{topic.Forum.ShortName}: {topic.Title}{subject}",
-				id);
-		}
-		else
-		{
-			await publisher.SendForum(
-				topic.Forum.Restricted,
-				$"[New Post]({{0}}) by {user.UserName}{mood}",
-				$"{topic.Forum.ShortName}: {topic.Title}{subject}",
-				$"Forum/Posts/{id}");
-		}
-
-		await userManager.AssignAutoAssignableRolesByPost(user.Id);
-		await topicWatcher.NotifyNewPost(id, topic.Id, topic.Title, user.Id);
-
-		return BaseRedirect($"/Forum/Posts/{id}");
+			ForumPostCreateStatus.TopicNotFound => NotFound(),
+			ForumPostCreateStatus.TopicLocked => AccessDenied(),
+			_ => BaseRedirect($"/Forum/Posts/{result.PostId}")
+		};
 	}
 
 	public record MiniPost(

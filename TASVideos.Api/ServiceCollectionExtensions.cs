@@ -19,6 +19,8 @@ public static class ServiceCollectionExtensions
 				.AddProblemDetails()
 				.AddScoped<IValidator<ApiRequest>, ApiRequestValidator>()
 				.AddScoped<IValidator<AuthenticationRequest>, AuthenticationRequestValidator>()
+				.AddScoped<IValidator<ForumPostCreateRequest>, ForumPostCreateRequestValidator>()
+				.AddScoped<IValidator<ForumPostEditRequest>, ForumPostEditRequestValidator>()
 				.AddScoped<IValidator<GamesRequest>, GamesRequestValidator>()
 				.AddScoped<IValidator<PublicationsRequest>, PublicationsRequestValidator>()
 				.AddScoped<IValidator<SubmissionsRequest>, SubmissionsRequestValidator>()
