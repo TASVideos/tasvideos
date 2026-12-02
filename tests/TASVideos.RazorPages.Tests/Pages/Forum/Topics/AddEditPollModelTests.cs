@@ -1,4 +1,5 @@
 using TASVideos.Core.Services;
+using TASVideos.Core.Services.ExternalMediaPublisher;
 using TASVideos.Data.Entity.Forum;
 using TASVideos.Pages.Forum.Topics;
 
@@ -14,7 +15,7 @@ public class AddEditPollModelTests : BasePageModelTests
 	{
 		_forumService = Substitute.For<IForumService>();
 
-		_model = new AddEditPollModel(_db, _forumService)
+		_model = new AddEditPollModel(_db, new ForumPostService(_db, Substitute.For<IExternalMediaPublisher>(), _forumService, Substitute.For<IUserManager>(), Substitute.For<ITopicWatcher>()))
 		{
 			PageContext = TestPageContext()
 		};
