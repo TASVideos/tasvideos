@@ -6,8 +6,8 @@ namespace TASVideos.Pages.Forum.Topics;
 public class CreateModel(
 	IUserManager userManager,
 	ApplicationDbContext db,
-	IExternalMediaPublisher publisher,
-	IForumService forumService)
+	IForumService forumService,
+	IForumPostService forumPostService)
 	: BaseForumModel
 {
 	[FromRoute]
@@ -100,62 +100,23 @@ public class CreateModel(
 			return Page();
 		}
 
-		var forum = await db.Forums.SingleOrDefaultAsync(f => f.Id == ForumId);
-		if (forum is null || forum.Restricted && !User.Has(PermissionTo.SeeRestrictedForums))
-		{
-			return NotFound();
-		}
-
 		if (!User.Has(PermissionTo.SetTopicType))
 		{
 			Type = ForumTopicType.Regular;
 			ContentType = ForumTopicContentType.Regular;
 		}
 
-		var userId = User.GetUserId();
+		var poll = User.Has(PermissionTo.CreateForumPolls) && Poll.IsValid
+			? new PollCreate(Poll.Question, Poll.CloseDate, Poll.MultiSelect, Poll.PollOptions)
+			: null;
 
-		using var dbTransaction = await db.BeginTransactionAsync();
-		var topic = db.ForumTopics.Add(new ForumTopic
+		var result = await forumPostService.CreateTopic(User, new NewForumTopic(ForumId, Title, Post, Mood, Type, ContentType, poll, WatchTopic, IpAddress));
+
+		return result.Status switch
 		{
-			Type = Type,
-			ContentType = ContentType,
-			Title = Title,
-			PosterId = userId,
-			ForumId = ForumId
-		}).Entity;
-		await db.SaveChangesAsync();
-
-		var postId = await forumService.CreatePost(new PostCreate(
-			ForumId, topic.Id, null, Post, userId, User.Name(), Mood, IpAddress, WatchTopic));
-
-		if (User.Has(PermissionTo.CreateForumPolls) && Poll.IsValid)
-		{
-			await forumService.CreatePoll(
-				topic,
-				new PollCreate(Poll.Question, Poll.CloseDate, Poll.MultiSelect, Poll.PollOptions));
-		}
-
-		await userManager.AssignAutoAssignableRolesByPost(User.GetUserId());
-		await dbTransaction.CommitAsync();
-
-		if (topic.ContentType == ForumTopicContentType.Regular)
-		{
-			await publisher.SendForum(
-				forum.Restricted,
-				$"[New Topic]({{0}}) by {User.Name()}",
-				$"{forum.ShortName}: {Title}",
-				$"Forum/Topics/{topic.Id}");
-		}
-		else
-		{
-			var mood = Mood != ForumPostMood.Normal ? $" (Mood: {Mood})" : "";
-
-			await publisher.AnnounceNewsPost(
-				$"[News Post]({{0}}) by {User.Name()}{mood}",
-				$"{forum.ShortName}: {topic.Title}",
-				postId);
-		}
-
-		return RedirectToPage("Index", new { topic.Id });
+			ForumTopicCreateStatus.ForumNotFound => NotFound(),
+			ForumTopicCreateStatus.AccessDenied => AccessDenied(),
+			_ => RedirectToPage("Index", new { Id = result.TopicId })
+		};
 	}
 }

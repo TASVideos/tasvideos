@@ -3,7 +3,7 @@ using TASVideos.Data.Entity.Forum;
 namespace TASVideos.Pages.Forum.Topics;
 
 [RequirePermission(PermissionTo.CreateForumPolls)]
-public class AddEditPollModel(ApplicationDbContext db, IForumService forumService) : BaseForumModel
+public class AddEditPollModel(ApplicationDbContext db, IForumPostService forumPostService) : BaseForumModel
 {
 	[FromRoute]
 	public int TopicId { get; set; }
@@ -69,47 +69,23 @@ public class AddEditPollModel(ApplicationDbContext db, IForumService forumServic
 			return Page();
 		}
 
-		var topic = await db.ForumTopics
-			.Include(t => t.Poll)
-			.ThenInclude(p => p!.PollOptions)
-			.ThenInclude(o => o.Votes)
-			.ExcludeRestricted(UserCanSeeRestricted)
-			.Where(t => t.Id == TopicId)
-			.SingleOrDefaultAsync();
-
-		if (topic is null)
+		var poll = new Core.Services.PollCreate(Poll.Question, Poll.CloseDate, Poll.MultiSelect, Poll.PollOptions);
+		var result = await forumPostService.EditPoll(User, TopicId, poll);
+		if (result.Status == ForumPollSaveStatus.PollNotFound)
 		{
-			return NotFound();
+			result = await forumPostService.CreatePoll(User, TopicId, poll);
+		}
+		else if (result.Status is ForumPollSaveStatus.Success or ForumPollSaveStatus.ConcurrencyFailure or ForumPollSaveStatus.UpdateFailure)
+		{
+			SetMessage(result.Status == ForumPollSaveStatus.Success, "Poll edited", "Unable to edit existing poll");
 		}
 
-		if (topic.Poll is not null)
+		return result.Status switch
 		{
-			topic.Poll.CloseDate = Poll.CloseDate;
-
-			var hasVotes = topic.Poll.PollOptions.SelectMany(o => o.Votes).Any();
-			if (!hasVotes)
-			{
-				topic.Poll.MultiSelect = Poll.MultiSelect;
-				topic.Poll.Question = Poll.Question ?? "";
-				topic.Poll.PollOptions.Clear();
-				topic.Poll.PollOptions.AddRange(Poll.PollOptions
-					.Select((po, i) => new ForumPollOption
-					{
-						Text = po,
-						Ordinal = i
-					}));
-			}
-
-			SetMessage(await db.TrySaveChanges(), "Poll edited", "Unable to clear existing poll");
-		}
-		else
-		{
-			await forumService.CreatePoll(
-				topic,
-				new Core.Services.PollCreate(Poll.Question, Poll.CloseDate, Poll.MultiSelect, Poll.PollOptions));
-		}
-
-		return RedirectToPage("Index", new { Id = TopicId });
+			ForumPollSaveStatus.TopicNotFound => NotFound(),
+			ForumPollSaveStatus.AccessDenied => AccessDenied(),
+			_ => RedirectToPage("Index", new { Id = TopicId })
+		};
 	}
 
 	public class PollCreate

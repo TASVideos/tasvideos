@@ -6,6 +6,9 @@ namespace TASVideos.Core.Services;
 public interface IForumPostService
 {
 	bool CanEditPost(ClaimsPrincipal user, int posterId);
+	Task<ForumTopicCreateResult> CreateTopic(ClaimsPrincipal user, NewForumTopic topic);
+	Task<ForumPollSaveResult> CreatePoll(ClaimsPrincipal user, int topicId, PollCreate poll);
+	Task<ForumPollSaveResult> EditPoll(ClaimsPrincipal user, int topicId, PollCreate poll);
 	Task<ForumPostCreateResult> Create(ClaimsPrincipal user, NewForumPost post);
 	Task<ForumPostEditResult> Edit(ClaimsPrincipal user, ForumPostEdit edit);
 	Task<ForumPostDeleteResult> Delete(ClaimsPrincipal user, int postId);
@@ -21,6 +24,150 @@ internal class ForumPostService(
 {
 	public bool CanEditPost(ClaimsPrincipal user, int posterId) => user.Has(PermissionTo.EditUsersForumPosts)
 		|| (user.Has(PermissionTo.EditForumPosts) && posterId == user.GetUserId());
+
+	public async Task<ForumTopicCreateResult> CreateTopic(ClaimsPrincipal user, NewForumTopic newTopic)
+	{
+		var forum = await db.Forums
+			.ExcludeRestricted(user.Has(PermissionTo.SeeRestrictedForums))
+			.SingleOrDefaultAsync(f => f.Id == newTopic.ForumId);
+
+		if (forum is null)
+		{
+			return new(ForumTopicCreateStatus.ForumNotFound);
+		}
+
+		if (!forum.CanCreateTopics)
+		{
+			return new(ForumTopicCreateStatus.AccessDenied);
+		}
+
+		var setsTopicType = newTopic.Type != ForumTopicType.Regular || newTopic.ContentType != ForumTopicContentType.Regular;
+		if (setsTopicType && !user.Has(PermissionTo.SetTopicType))
+		{
+			return new(ForumTopicCreateStatus.AccessDenied);
+		}
+
+		if (newTopic.Poll is not null && !user.Has(PermissionTo.CreateForumPolls))
+		{
+			return new(ForumTopicCreateStatus.AccessDenied);
+		}
+
+		var posterId = user.GetUserId();
+		var posterName = user.Name();
+
+		await using var dbTransaction = await db.BeginTransactionAsync();
+		var topic = db.ForumTopics.Add(new ForumTopic
+		{
+			Type = newTopic.Type,
+			ContentType = newTopic.ContentType,
+			Title = newTopic.Title,
+			PosterId = posterId,
+			ForumId = forum.Id
+		}).Entity;
+		await db.SaveChangesAsync();
+
+		var postId = await forumService.CreatePost(new PostCreate(forum.Id, topic.Id, null, newTopic.Text, posterId, posterName, newTopic.Mood, newTopic.IpAddress, newTopic.WatchTopic));
+
+		if (newTopic.Poll is not null)
+		{
+			await forumService.CreatePoll(topic, newTopic.Poll);
+		}
+
+		await userManager.AssignAutoAssignableRolesByPost(posterId);
+		await dbTransaction.CommitAsync();
+
+		if (topic.ContentType == ForumTopicContentType.Regular)
+		{
+			await publisher.SendForum(
+				forum.Restricted,
+				$"[New Topic]({{0}}) by {posterName}",
+				$"{forum.ShortName}: {topic.Title}",
+				$"Forum/Topics/{topic.Id}");
+		}
+		else
+		{
+			var mood = newTopic.Mood != ForumPostMood.Normal ? $" (Mood: {newTopic.Mood})" : "";
+			await publisher.AnnounceNewsPost(
+				$"[News Post]({{0}}) by {posterName}{mood}",
+				$"{forum.ShortName}: {topic.Title}",
+				postId);
+		}
+
+		return new(ForumTopicCreateStatus.Success, topic.Id, postId);
+	}
+
+	public async Task<ForumPollSaveResult> CreatePoll(ClaimsPrincipal user, int topicId, PollCreate poll)
+	{
+		var topic = await db.ForumTopics
+			.ExcludeRestricted(user.Has(PermissionTo.SeeRestrictedForums))
+			.SingleOrDefaultAsync(t => t.Id == topicId);
+
+		if (topic is null)
+		{
+			return new(ForumPollSaveStatus.TopicNotFound);
+		}
+
+		if (!user.Has(PermissionTo.CreateForumPolls))
+		{
+			return new(ForumPollSaveStatus.AccessDenied);
+		}
+
+		if (topic.PollId is not null)
+		{
+			return new(ForumPollSaveStatus.PollAlreadyExists);
+		}
+
+		await forumService.CreatePoll(topic, poll);
+		return new(ForumPollSaveStatus.Success, topic.PollId ?? 0);
+	}
+
+	public async Task<ForumPollSaveResult> EditPoll(ClaimsPrincipal user, int topicId, PollCreate poll)
+	{
+		var topic = await db.ForumTopics
+			.Include(t => t.Poll)
+			.ThenInclude(p => p!.PollOptions)
+			.ExcludeRestricted(user.Has(PermissionTo.SeeRestrictedForums))
+			.SingleOrDefaultAsync(t => t.Id == topicId);
+
+		if (topic is null)
+		{
+			return new(ForumPollSaveStatus.TopicNotFound);
+		}
+
+		if (!user.Has(PermissionTo.CreateForumPolls))
+		{
+			return new(ForumPollSaveStatus.AccessDenied);
+		}
+
+		if (topic.Poll is null)
+		{
+			return new(ForumPollSaveStatus.PollNotFound);
+		}
+
+		topic.Poll.CloseDate = poll.CloseDate;
+
+		var hasVotes = await db.ForumPollOptionVotes.AnyAsync(v => v.PollOption!.PollId == topic.Poll.Id);
+		if (!hasVotes)
+		{
+			topic.Poll.MultiSelect = poll.MultiSelect;
+			topic.Poll.Question = poll.Question ?? "";
+			topic.Poll.PollOptions.Clear();
+			topic.Poll.PollOptions.AddRange(poll.Options
+				.Select((po, i) => new ForumPollOption
+				{
+					Text = po,
+					Ordinal = i
+				}));
+		}
+
+		var result = await db.TrySaveChanges();
+		return result switch
+		{
+			SaveResult.Success => new(ForumPollSaveStatus.Success, topic.Poll.Id, OnlyCloseDateUpdated: hasVotes),
+			SaveResult.ConcurrencyFailure => new(ForumPollSaveStatus.ConcurrencyFailure, topic.Poll.Id),
+			_ => new(ForumPollSaveStatus.UpdateFailure, topic.Poll.Id)
+		};
+	}
 
 	public async Task<ForumPostCreateResult> Create(ClaimsPrincipal user, NewForumPost post)
 	{
@@ -186,6 +333,17 @@ internal class ForumPostService(
 	}
 }
 
+public record NewForumTopic(
+	int ForumId,
+	string Title,
+	string Text,
+	ForumPostMood Mood,
+	ForumTopicType Type,
+	ForumTopicContentType ContentType,
+	PollCreate? Poll,
+	bool? WatchTopic,
+	string IpAddress);
+
 public record NewForumPost(
 	int TopicId,
 	string? Subject,
@@ -201,6 +359,12 @@ public record ForumPostEdit(
 	string Text,
 	ForumPostMood Mood,
 	bool MinorEdit);
+
+public enum ForumTopicCreateStatus { Success, ForumNotFound, AccessDenied }
+public record ForumTopicCreateResult(ForumTopicCreateStatus Status, int TopicId = 0, int PostId = 0);
+
+public enum ForumPollSaveStatus { Success, TopicNotFound, AccessDenied, PollNotFound, PollAlreadyExists, ConcurrencyFailure, UpdateFailure }
+public record ForumPollSaveResult(ForumPollSaveStatus Status, int PollId = 0, bool OnlyCloseDateUpdated = false);
 
 public enum ForumPostCreateStatus { Success, TopicNotFound, TopicLocked }
 public record ForumPostCreateResult(ForumPostCreateStatus Status, int PostId = 0);

@@ -61,7 +61,7 @@ internal static class ForumPostEndpoints
 						<p>400 if the request parameters are invalid</p>
 						<p>403 if the user is not allowed to edit the post</p>
 						<p>404 if no post was found</p>
-						<p>409 if the post was changed or deleted at the same time</p>
+						<p>409 if an update conflict occurred</p>
 						""")
 		.Produces(StatusCodes.Status200OK)
 		.Produces(StatusCodes.Status400BadRequest)
