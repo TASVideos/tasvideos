@@ -70,12 +70,8 @@ public class AddEditPollModel(ApplicationDbContext db, IForumPostService forumPo
 		}
 
 		var poll = new Core.Services.PollCreate(Poll.Question, Poll.CloseDate, Poll.MultiSelect, Poll.PollOptions);
-		var result = await forumPostService.EditPoll(User, TopicId, poll);
-		if (result.Status == ForumPollSaveStatus.PollNotFound)
-		{
-			result = await forumPostService.CreatePoll(User, TopicId, poll);
-		}
-		else if (result.Status is ForumPollSaveStatus.Success or ForumPollSaveStatus.ConcurrencyFailure or ForumPollSaveStatus.UpdateFailure)
+		var result = await forumPostService.AddOrEditPoll(User, TopicId, poll);
+		if (!result.Created && (result.Status is ForumPollSaveStatus.Success or ForumPollSaveStatus.ConcurrencyFailure or ForumPollSaveStatus.UpdateFailure))
 		{
 			SetMessage(result.Status == ForumPollSaveStatus.Success, "Poll edited", "Unable to edit existing poll");
 		}

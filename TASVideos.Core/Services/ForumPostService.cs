@@ -7,8 +7,7 @@ public interface IForumPostService
 {
 	bool CanEditPost(ClaimsPrincipal user, int posterId);
 	Task<ForumTopicCreateResult> CreateTopic(ClaimsPrincipal user, NewForumTopic topic);
-	Task<ForumPollSaveResult> CreatePoll(ClaimsPrincipal user, int topicId, PollCreate poll);
-	Task<ForumPollSaveResult> EditPoll(ClaimsPrincipal user, int topicId, PollCreate poll);
+	Task<ForumPollSaveResult> AddOrEditPoll(ClaimsPrincipal user, int topicId, PollCreate poll);
 	Task<ForumPostCreateResult> Create(ClaimsPrincipal user, NewForumPost post);
 	Task<ForumPostEditResult> Edit(ClaimsPrincipal user, ForumPostEdit edit);
 	Task<ForumPostDeleteResult> Delete(ClaimsPrincipal user, int postId);
@@ -96,32 +95,7 @@ internal class ForumPostService(
 		return new(ForumTopicCreateStatus.Success, topic.Id, postId);
 	}
 
-	public async Task<ForumPollSaveResult> CreatePoll(ClaimsPrincipal user, int topicId, PollCreate poll)
-	{
-		var topic = await db.ForumTopics
-			.ExcludeRestricted(user.Has(PermissionTo.SeeRestrictedForums))
-			.SingleOrDefaultAsync(t => t.Id == topicId);
-
-		if (topic is null)
-		{
-			return new(ForumPollSaveStatus.TopicNotFound);
-		}
-
-		if (!user.Has(PermissionTo.CreateForumPolls))
-		{
-			return new(ForumPollSaveStatus.AccessDenied);
-		}
-
-		if (topic.PollId is not null)
-		{
-			return new(ForumPollSaveStatus.PollAlreadyExists);
-		}
-
-		await forumService.CreatePoll(topic, poll);
-		return new(ForumPollSaveStatus.Success, topic.PollId ?? 0);
-	}
-
-	public async Task<ForumPollSaveResult> EditPoll(ClaimsPrincipal user, int topicId, PollCreate poll)
+	public async Task<ForumPollSaveResult> AddOrEditPoll(ClaimsPrincipal user, int topicId, PollCreate poll)
 	{
 		var topic = await db.ForumTopics
 			.Include(t => t.Poll)
@@ -141,7 +115,8 @@ internal class ForumPostService(
 
 		if (topic.Poll is null)
 		{
-			return new(ForumPollSaveStatus.PollNotFound);
+			await forumService.CreatePoll(topic, poll);
+			return new(ForumPollSaveStatus.Success, Created: true);
 		}
 
 		topic.Poll.CloseDate = poll.CloseDate;
@@ -163,9 +138,9 @@ internal class ForumPostService(
 		var result = await db.TrySaveChanges();
 		return result switch
 		{
-			SaveResult.Success => new(ForumPollSaveStatus.Success, topic.Poll.Id, OnlyCloseDateUpdated: hasVotes),
-			SaveResult.ConcurrencyFailure => new(ForumPollSaveStatus.ConcurrencyFailure, topic.Poll.Id),
-			_ => new(ForumPollSaveStatus.UpdateFailure, topic.Poll.Id)
+			SaveResult.Success => new(ForumPollSaveStatus.Success),
+			SaveResult.ConcurrencyFailure => new(ForumPollSaveStatus.ConcurrencyFailure),
+			_ => new(ForumPollSaveStatus.UpdateFailure)
 		};
 	}
 
@@ -363,8 +338,8 @@ public record ForumPostEdit(
 public enum ForumTopicCreateStatus { Success, ForumNotFound, AccessDenied }
 public record ForumTopicCreateResult(ForumTopicCreateStatus Status, int TopicId = 0, int PostId = 0);
 
-public enum ForumPollSaveStatus { Success, TopicNotFound, AccessDenied, PollNotFound, PollAlreadyExists, ConcurrencyFailure, UpdateFailure }
-public record ForumPollSaveResult(ForumPollSaveStatus Status, int PollId = 0, bool OnlyCloseDateUpdated = false);
+public enum ForumPollSaveStatus { Success, TopicNotFound, AccessDenied, ConcurrencyFailure, UpdateFailure }
+public record ForumPollSaveResult(ForumPollSaveStatus Status, bool Created = false);
 
 public enum ForumPostCreateStatus { Success, TopicNotFound, TopicLocked }
 public record ForumPostCreateResult(ForumPostCreateStatus Status, int PostId = 0);

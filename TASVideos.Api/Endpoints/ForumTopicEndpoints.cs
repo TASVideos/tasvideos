@@ -100,45 +100,6 @@ internal static class ForumTopicEndpoints
 				return ApiResults.OkOr404(poll);
 			});
 
-			group.MapPost("{id:int}/poll", async (int id, ForumPollRequest request, HttpContext context, IForumPostService forumPostService) =>
-			{
-				var authError = ApiResults.Authorize(PermissionTo.CreateForumPolls, context);
-				if (authError is not null)
-				{
-					return authError;
-				}
-
-				var validationError = ApiResults.Validate(request, context);
-				if (validationError is not null)
-				{
-					return validationError;
-				}
-
-				var result = await forumPostService.CreatePoll(context.User, id, request.ToPollCreate());
-
-				return result.Status switch
-				{
-					ForumPollSaveStatus.TopicNotFound => ApiResults.NotFound(),
-					ForumPollSaveStatus.AccessDenied => ApiResults.Forbid(),
-					ForumPollSaveStatus.PollAlreadyExists => ApiResults.Conflict("The topic already has a poll"),
-					ForumPollSaveStatus.Success => Results.Created($"/Forum/Topics/{id}", null),
-					_ => ApiResults.BadRequest()
-				};
-			})
-			.WithSummary("Adds a poll to the topic with the given id")
-			.WithDescription("""
-							<p>201 if the poll was created successfully</p>
-							<p>400 if the request parameters are invalid</p>
-							<p>403 if the user is not allowed to create polls</p>
-							<p>404 if no topic was found</p>
-							<p>409 if the topic already has a poll</p>
-							""")
-			.Produces(StatusCodes.Status201Created)
-			.Produces(StatusCodes.Status400BadRequest)
-			.Produces(StatusCodes.Status403Forbidden)
-			.Produces(StatusCodes.Status404NotFound)
-			.Produces(StatusCodes.Status409Conflict);
-
 			group.MapPut("{id:int}/poll", async (int id, ForumPollRequest request, HttpContext context, IForumPostService forumPostService) =>
 			{
 				var authError = ApiResults.Authorize(PermissionTo.CreateForumPolls, context);
@@ -153,29 +114,31 @@ internal static class ForumTopicEndpoints
 					return validationError;
 				}
 
-				var result = await forumPostService.EditPoll(context.User, id, request.ToPollCreate());
+				var result = await forumPostService.AddOrEditPoll(context.User, id, request.ToPollCreate());
 
 				return result.Status switch
 				{
 					ForumPollSaveStatus.TopicNotFound => ApiResults.NotFound(),
-					ForumPollSaveStatus.PollNotFound => ApiResults.NotFound(),
 					ForumPollSaveStatus.AccessDenied => ApiResults.Forbid(),
 					ForumPollSaveStatus.ConcurrencyFailure => ApiResults.Conflict("The poll may have already been deleted or updated"),
+					ForumPollSaveStatus.Success when result.Created => Results.Created($"/Forum/Topics/{id}", null),
 					ForumPollSaveStatus.Success => Results.Ok(),
 					_ => ApiResults.BadRequest()
 				};
 			})
-			.WithSummary("Updates the poll of the topic with the given id")
+			.WithSummary("Adds or updates the poll of the topic with the given id")
 			.WithDescription("""
-							<p>Replaces the configuration of the poll.
-							If the poll has votes, only the close date is updated and the other fields are ignored.</p>
-							<p>200 if the poll was updated successfully</p>
+							<p>Creates the poll if the topic does not have one yet, otherwise replaces the configuration of the existing poll.
+							If the existing poll has votes, only the close date is updated and the other fields are ignored.</p>
+							<p>201 if a new poll was created</p>
+							<p>200 if the existing poll was updated</p>
 							<p>400 if the request parameters are invalid</p>
-							<p>403 if the user is not allowed to edit polls</p>
-							<p>404 if no topic was found, or the topic has no poll</p>
+							<p>403 if the user is not allowed to create or edit polls</p>
+							<p>404 if no topic was found</p>
 							<p>409 if an update conflict occurred</p>
 							""")
 			.Produces(StatusCodes.Status200OK)
+			.Produces(StatusCodes.Status201Created)
 			.Produces(StatusCodes.Status400BadRequest)
 			.Produces(StatusCodes.Status403Forbidden)
 			.Produces(StatusCodes.Status404NotFound)
