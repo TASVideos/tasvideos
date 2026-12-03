@@ -130,8 +130,8 @@ internal static class ForumTopicEndpoints
 			.WithDescription("""
 							<p>Creates the poll if the topic does not have one yet, otherwise replaces the configuration of the existing poll.
 							If the existing poll has votes, only the close date is updated and the other fields are ignored.</p>
-							<p>201 if a new poll was created</p>
 							<p>200 if the existing poll was updated</p>
+							<p>201 if a new poll was created</p>
 							<p>400 if the request parameters are invalid</p>
 							<p>403 if the user is not allowed to create or edit polls</p>
 							<p>404 if no topic was found</p>
