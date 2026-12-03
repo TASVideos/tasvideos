@@ -69,6 +69,29 @@ public class JwtAuthenticatorTests : TestDbBase
 	}
 
 	[TestMethod]
+	public async Task Authenticate_ValidCredentials_TokenContainsUserIdAndName()
+	{
+		const string username = "TestUser";
+		const string password = "TestPassword";
+		const int userId = 123;
+		const string email = "test@example.com";
+		var user = new User
+		{
+			Id = userId,
+			UserName = username,
+			Email = email
+		};
+
+		_signInManager.SignIn(username, password).Returns((SignInResult.Success, user, false));
+
+		var result = await _jwtAuthenticator.Authenticate(username, password);
+
+		var jsonWebToken = new JsonWebToken(result);
+		Assert.AreEqual(userId.ToString(), jsonWebToken.Claims.Single(c => c.Type == ClaimTypes.NameIdentifier).Value);
+		Assert.AreEqual(username, jsonWebToken.Claims.Single(c => c.Type == ClaimTypes.Name).Value);
+	}
+
+	[TestMethod]
 	public async Task Authenticate_InvalidCredentials_ReturnsEmptyString()
 	{
 		const string username = "InvalidUser";

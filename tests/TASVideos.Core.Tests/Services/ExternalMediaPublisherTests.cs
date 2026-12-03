@@ -1,5 +1,5 @@
+using TASVideos.Core.Services.ExternalMediaPublisher;
 using TASVideos.Core.Settings;
-using TASVideos.Services;
 
 namespace TASVideos.Core.Tests.Services;
 

@@ -23,7 +23,7 @@ public class CreateModelTests : BasePageModelTests
 		_forumService.UserAvatars(Arg.Any<int>()).Returns(new AvatarUrls(null, null));
 		_forumService.GetTopicCountInForum(Arg.Any<int>(), Arg.Any<int>()).Returns(0);
 
-		_model = new CreateModel(_userManager, _db, _publisher, _forumService)
+		_model = new CreateModel(_userManager, _db, _forumService, new ForumPostService(_db, _publisher, _forumService, _userManager, Substitute.For<ITopicWatcher>()))
 		{
 			PageContext = TestPageContext()
 		};
@@ -186,7 +186,7 @@ public class CreateModelTests : BasePageModelTests
 		var forum = _db.AddForum("Test Forum").Entity;
 		await _db.SaveChangesAsync();
 
-		var createModel = new CreateModel(_userManager, _db, _publisher, _forumService)
+		var createModel = new CreateModel(_userManager, _db, _forumService, new ForumPostService(_db, _publisher, _forumService, _userManager, Substitute.For<ITopicWatcher>()))
 		{
 			PageContext = TestPageContext(),
 			ForumId = forum.Id,
@@ -223,7 +223,7 @@ public class CreateModelTests : BasePageModelTests
 		var forum = _db.AddForum("Test Forum").Entity;
 		await _db.SaveChangesAsync();
 
-		var createModel = new CreateModel(_userManager, _db, _publisher, _forumService)
+		var createModel = new CreateModel(_userManager, _db, _forumService, new ForumPostService(_db, _publisher, _forumService, _userManager, Substitute.For<ITopicWatcher>()))
 		{
 			PageContext = TestPageContext(),
 			ForumId = forum.Id,
@@ -253,7 +253,7 @@ public class CreateModelTests : BasePageModelTests
 		var forum = _db.AddForum("Test Forum").Entity;
 		await _db.SaveChangesAsync();
 
-		var createModel = new CreateModel(_userManager, _db, _publisher, _forumService)
+		var createModel = new CreateModel(_userManager, _db, _forumService, new ForumPostService(_db, _publisher, _forumService, _userManager, Substitute.For<ITopicWatcher>()))
 		{
 			PageContext = TestPageContext(),
 			ForumId = forum.Id,

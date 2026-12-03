@@ -13,7 +13,8 @@ public class EditModel(
 	ApplicationDbContext db,
 	IExternalMediaPublisher publisher,
 	IForumService forumService,
-	IUserManager userManager)
+	IUserManager userManager,
+	IForumPostService forumPostService)
 	: BaseForumModel
 {
 	[FromRoute]
@@ -54,7 +55,7 @@ public class EditModel(
 			return NotFound();
 		}
 
-		if (!CanEditPost(post.PosterId))
+		if (!forumPostService.CanEditPost(User, post.PosterId))
 		{
 			return AccessDenied();
 		}
@@ -106,51 +107,24 @@ public class EditModel(
 			return Page();
 		}
 
-		var forumPost = await db.ForumPosts
-			.Include(p => p.Topic)
-			.Include(p => p.Topic!.Forum)
-			.ExcludeRestricted(UserCanSeeRestricted)
-			.SingleOrDefaultAsync(p => p.Id == Id);
+		var result = await forumPostService.Edit(User, new ForumPostEdit(Id, Post.TopicTitle, Post.Subject, Post.Text, Post.Mood, Request.MinorEdit()));
 
-		if (forumPost is null)
+		switch (result)
 		{
-			return NotFound();
-		}
-
-		if (!CanEditPost(forumPost.PosterId))
-		{
-			ModelState.AddModelError("", "Unable to edit post.");
-			return Page();
-		}
-
-		if (!string.IsNullOrWhiteSpace(Post.TopicTitle))
-		{
-			var firstPostId = await db.ForumPosts
-				.ForTopic(forumPost.Topic!.Id)
-				.OldestToNewest()
-				.Select(p => p.Id)
-				.FirstAsync();
-			if (Id == firstPostId)
-			{
-				forumPost.Topic!.Title = Post.TopicTitle;
-			}
-		}
-
-		forumPost.Subject = Post.Subject;
-		forumPost.Text = Post.Text;
-		forumPost.PosterMood = Post.Mood;
-		forumPost.PostEditedTimestamp = DateTime.UtcNow;
-
-		var result = await db.TrySaveChanges();
-		SetMessage(result, $"Post {Id} edited", "Unable to edit post");
-		if (result.IsSuccess())
-		{
-			forumService.CacheEditedPostActivity(forumPost.ForumId, forumPost.Topic!.Id, forumPost.Id, (DateTime)forumPost.PostEditedTimestamp);
-			await publisher.SendForum(
-				forumPost.Topic!.Forum!.Restricted,
-				$"[Post]({{0}}) edited by {User.Name()}",
-				$"{forumPost.Topic.Forum.ShortName}: {forumPost.Topic.Title}",
-				$"Forum/Posts/{Id}");
+			case ForumPostEditResult.NotFound:
+				return NotFound();
+			case ForumPostEditResult.AccessDenied:
+				ModelState.AddModelError("", "Unable to edit post.");
+				return Page();
+			case ForumPostEditResult.Success:
+				SuccessStatusMessage($"Post {Id} edited");
+				break;
+			default:
+				SetMessage(
+					result == ForumPostEditResult.ConcurrencyFailure ? SaveResult.ConcurrencyFailure : SaveResult.UpdateFailure,
+					"",
+					"Unable to edit post");
+				break;
 		}
 
 		return BaseRedirect($"/Forum/Posts/{Id}");
@@ -158,68 +132,21 @@ public class EditModel(
 
 	public async Task<IActionResult> OnPostDelete()
 	{
-		var post = await db.ForumPosts
-			.ExcludeRestricted(UserCanSeeRestricted)
-			.Select(p => new
-			{
-				p.Id,
-				p.TopicId,
-				p.Topic!.Forum!.Restricted,
-				p.Topic!.ForumId,
-				ForumShortName = p.Topic!.Forum!.ShortName,
-				TopicTitle = p.Topic!.Title,
-				p.PosterId
-			})
-			.SingleOrDefaultAsync(p => p.Id == Id);
-
-		if (post is null)
+		var result = await forumPostService.Delete(User, Id);
+		switch (result.Status)
 		{
-			return NotFound();
-		}
-
-		if (!User.Has(PermissionTo.DeleteForumPosts))
-		{
-			if (User.GetUserId() != post.PosterId)
-			{
-				return AccessDenied();
-			}
-
-			// Check if last post
-			var lastPost = db.ForumPosts
-				.ForTopic(post.TopicId ?? -1)
-				.ByMostRecent()
-				.First();
-
-			var isLastPost = lastPost.Id == post.Id;
-			if (!isLastPost)
-			{
+			case ForumPostDeleteStatus.NotFound:
+			case ForumPostDeleteStatus.NotLastPost:
 				return NotFound();
-			}
-		}
-
-		var postCount = await db.ForumPosts.CountAsync(t => t.TopicId == post.TopicId);
-
-		await db.ForumPosts.Where(p => p.Id == Id).ExecuteDeleteAsync();
-
-		var topicDeleted = false;
-		if (postCount == 1)
-		{
-			await db.ForumTopics.Where(t => t.Id == post.TopicId).ExecuteDeleteAsync();
-			topicDeleted = true;
+			case ForumPostDeleteStatus.AccessDenied:
+				return AccessDenied();
 		}
 
 		SuccessStatusMessage($"Post {Id} deleted");
-		forumService.ClearLatestPostCache();
-		forumService.ClearTopicActivityCache();
-		await publisher.SendForum(
-			post.Restricted,
-			$"[{(topicDeleted ? "Topic" : "Post")} DELETED]({{0}}) by {User.Name()}",
-			$"{post.ForumShortName}: {post.TopicTitle}",
-			topicDeleted ? "" : $"Forum/Topics/{post.TopicId}");
 
-		return topicDeleted
-			? BasePageRedirect("/Forum/Subforum/Index", new { id = post.ForumId })
-			: BasePageRedirect("/Forum/Topics/Index", new { id = post.TopicId });
+		return result.TopicDeleted
+			? BasePageRedirect("/Forum/Subforum/Index", new { id = result.ForumId })
+			: BasePageRedirect("/Forum/Topics/Index", new { id = result.TopicId });
 	}
 
 	public async Task<IActionResult> OnPostSpam()
@@ -282,9 +209,6 @@ public class EditModel(
 			? BasePageRedirect("/Forum/Subforum/Index", new { id = post.ForumId })
 			: BasePageRedirect("/Forum/Topics/Index", new { id = post.TopicId });
 	}
-
-	private bool CanEditPost(int posterId) => User.Has(PermissionTo.EditUsersForumPosts)
-		|| (User.Has(PermissionTo.EditForumPosts) && posterId == User.GetUserId());
 
 	public class ForumPostEditModel
 	{

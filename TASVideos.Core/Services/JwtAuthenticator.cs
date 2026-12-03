@@ -29,7 +29,12 @@ internal class JwtAuthenticator(ISignInManager signInManager, AppSettings settin
 		}
 
 		var permissions = await permissionCache.GetUserPermissions(user.Id);
-		var claims = permissions.Select(p => new Claim(CustomClaimTypes.Permission, ((int)p).ToString()));
+		Claim[] identityClaims =
+		[
+			new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+			new(ClaimTypes.Name, user.UserName)
+		];
+		var claims = identityClaims.Concat(permissions.Select(p => new Claim(CustomClaimTypes.Permission, ((int)p).ToString())));
 		var key = Encoding.ASCII.GetBytes(_settings.SecretKey);
 
 		var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor

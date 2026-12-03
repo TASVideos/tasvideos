@@ -142,7 +142,7 @@ public static class ServiceCollectionExtensions
 				services.AddScoped(component);
 			}
 
-			return services.AddTransient<IExternalMediaPublisher, ExternalMediaPublisher>();
+			return services;
 		}
 
 		public IServiceCollection AddIdentity(IHostEnvironment env)

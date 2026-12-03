@@ -72,6 +72,7 @@ public static class ServiceCollectionExtensions
 			services.AddScoped<IClassService, ClassService>();
 			services.AddScoped<IMovieFormatDeprecator, MovieFormatDeprecator>();
 			services.AddScoped<IForumService, ForumService>();
+			services.AddScoped<IForumPostService, ForumPostService>();
 			services.AddScoped<IGameSystemService, GameSystemService>();
 			services.AddScoped<IPrivateMessageService, PrivateMessageService>();
 			services.AddScoped<IRoleService, RoleService>();
@@ -150,7 +151,9 @@ public static class ServiceCollectionExtensions
 				services.AddScoped<IPostDistributor, BlueskyDistributor>();
 			}
 
-			return services.AddScoped<IPostDistributor, DistributorStorage>();
+			return services
+				.AddScoped<IPostDistributor, DistributorStorage>()
+				.AddTransient<IExternalMediaPublisher, ExternalMediaPublisher>();
 		}
 	}
 }

@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Http;
 using TASVideos.Core.Services;
+using TASVideos.Core.Services.ExternalMediaPublisher;
 using TASVideos.Core.Services.Wiki;
 using TASVideos.Extensions;
 using TASVideos.Pages.Submissions;
-using TASVideos.Services;
 using TASVideos.Tests.Base;
 
 namespace TASVideos.RazorPages.Tests.Pages.Submissions;

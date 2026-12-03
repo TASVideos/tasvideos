@@ -16,6 +16,7 @@ public static class WebApplicationExtensions
 			.MapTags()
 			.MapClasses()
 			.MapForumTopics()
+			.MapForumPosts()
 			.MapSubforums()
 			.UseSwaggerUi(env)
 			.UseExceptionHandler(exceptionHandlerApp =>
