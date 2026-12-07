@@ -46,9 +46,8 @@ public class MoviesByAuthor(ApplicationDbContext db) : WikiViewComponent
 
 		if (newbiesOnly)
 		{
-			Publications = Publications
-				.Where(p => p.Authors.Any(a => NewbieAuthors.Contains(a)))
-				.ToList();
+			Publications = [.. Publications
+				.Where(p => p.Authors.Any(a => NewbieAuthors.Contains(a)))];
 		}
 
 		return View();

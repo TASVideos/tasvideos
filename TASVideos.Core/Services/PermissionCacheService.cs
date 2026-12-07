@@ -22,7 +22,7 @@ public class PermissionCacheService(ApplicationDbContext db) : IPermissionCacheS
 	{
 		if (!_userPermissionsCache.TryGetValue(userId, out var userPermissions))
 		{
-			userPermissions = (await GetLiveUserPermissions(userId)).ToList();
+			userPermissions = [.. await GetLiveUserPermissions(userId)];
 			_userPermissionsCache[userId] = userPermissions;
 		}
 

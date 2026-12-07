@@ -28,9 +28,9 @@ public class DelimitedQueryStringValueProvider(
 
 		if (values.Any(x => Delimiters.Any((x ?? "").Contains)))
 		{
-			var stringValues = new StringValues(values
+			var stringValues = new StringValues([.. values
 				.SelectMany(x => (x ?? "").Split(Delimiters, StringSplitOptions.RemoveEmptyEntries))
-				.ToArray());
+			]);
 			return new ValueProviderResult(stringValues, _culture);
 		}
 

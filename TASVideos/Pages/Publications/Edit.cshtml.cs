@@ -103,7 +103,7 @@ public class EditModel(
 			Publication.MetricValue,
 			Publication.SelectedFlags,
 			Publication.SelectedTags,
-			User.Permissions().ToList(),
+			[.. User.Permissions()],
 			Publication.Markup,
 			Publication.RevisionMessage,
 			User.GetUserId(),

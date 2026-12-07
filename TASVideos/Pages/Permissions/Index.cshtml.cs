@@ -3,14 +3,14 @@ namespace TASVideos.Pages.Permissions;
 [Authorize]
 public class IndexModel(ApplicationDbContext db) : BasePageModel
 {
-	public List<PermissionDisplay> Permissions { get; } = PermissionUtil
-		.AllPermissions()
-		.Select(p => new PermissionDisplay(
-			p,
-			p.ToString(),
-			p.Group(),
-			p.Description()))
-		.ToList();
+	public List<PermissionDisplay> Permissions { get; } = [.. PermissionUtil
+			.AllPermissions()
+			.Select(p => new PermissionDisplay(
+				p,
+				p.ToString(),
+				p.Group(),
+				p.Description()))
+	];
 
 	public async Task OnGet()
 	{
@@ -26,10 +26,10 @@ public class IndexModel(ApplicationDbContext db) : BasePageModel
 
 		foreach (var permission in Permissions)
 		{
-			permission.Roles = allRoles
-				.Where(r => r.RolePermissionId.Any(p => p == permission.Id))
-				.Select(r => r.Name)
-				.ToList();
+			permission.Roles = [.. allRoles
+					.Where(r => r.RolePermissionId.Any(p => p == permission.Id))
+					.Select(r => r.Name)
+			];
 		}
 	}
 

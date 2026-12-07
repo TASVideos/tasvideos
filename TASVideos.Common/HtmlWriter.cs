@@ -32,11 +32,11 @@ public partial class HtmlWriter(TextWriter w)
 			HashSet<string> classes;
 			if (!string.IsNullOrEmpty(_single))
 			{
-				classes = _single.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+				classes = [.. _single.Split(' ', StringSplitOptions.RemoveEmptyEntries)];
 			}
 			else if (_list is not null)
 			{
-				classes = _list.SelectMany(s => s.Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToHashSet();
+				classes = [.. _list.SelectMany(s => s.Split(' ', StringSplitOptions.RemoveEmptyEntries))];
 			}
 			else
 			{

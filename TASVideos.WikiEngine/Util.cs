@@ -110,10 +110,9 @@ public static class Util
 
 			var parsed = NewParser.Parse(content);
 			var results = NodeUtils.GetAllInternalLinks(content, parsed);
-			return results
-				.Where(l => !string.IsNullOrWhiteSpace(l.Link.Split('#')[0]))
-				.Select(l => new InternalLinkInfo(l.Link.Split('#')[0], l.Excerpt))
-				.ToList();
+			return [..results
+					.Where(l => !string.IsNullOrWhiteSpace(l.Link.Split('#')[0]))
+					.Select(l => new InternalLinkInfo(l.Link.Split('#')[0], l.Excerpt))];
 		}
 		catch (NewParser.SyntaxException)
 		{

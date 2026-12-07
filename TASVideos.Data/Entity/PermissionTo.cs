@@ -323,7 +323,5 @@ public enum PermissionTo
 
 public static class PermissionUtil
 {
-	public static IEnumerable<PermissionTo> AllPermissions() => Enum
-		.GetValues<PermissionTo>()
-		.ToList();
+	public static IEnumerable<PermissionTo> AllPermissions() => [.. Enum.GetValues<PermissionTo>()];
 }

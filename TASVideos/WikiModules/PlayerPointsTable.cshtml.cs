@@ -25,10 +25,9 @@ public class PlayerPointsTable(ApplicationDbContext db, IPointsService pointsSer
 			(user.Points, user.Rank) = await pointsService.PlayerPoints(user.Id);
 		}
 
-		Authors = authors
-			.OrderByDescending(u => u.Points)
-			.Take(showCount)
-			.ToList();
+		Authors = [.. authors
+				.OrderByDescending(u => u.Points)
+				.Take(showCount)];
 
 		var counter = 0;
 		foreach (var user in Authors)

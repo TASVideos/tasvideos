@@ -201,26 +201,26 @@ public class IndexModel(ApplicationDbContext db, IMovieSearchTokens movieTokens)
 
 			return new PublicationSearch
 			{
-				Classes = tokenLookup.Classes.Where(tokens.Contains).ToList(),
-				SystemCodes = tokenLookup.SystemCodes.Where(tokens.Contains).ToList(),
+				Classes = [.. tokenLookup.Classes.Where(tokens.Contains)],
+				SystemCodes = [.. tokenLookup.SystemCodes.Where(tokens.Contains)],
 				ShowObsoleted = tokens.Contains("obs"),
 				OnlyObsoleted = tokens.Contains("obsonly"),
 				SortBy = tokens.Where(t => t.StartsWith("sort")).Select(t => t.Replace("sort", "")).FirstOrDefault() ?? "",
 				Limit = limit,
-				Years = tokenLookup.Years.Where(y => tokens.Contains("y" + y)).ToList(),
-				Tags = tokenLookup.Tags.Where(tokens.Contains).ToList(),
-				Genres = tokenLookup.Genres.Where(tokens.Contains).ToList(),
-				Flags = tokenLookup.Flags.Where(tokens.Contains).ToList(),
+				Years = [.. tokenLookup.Years.Where(y => tokens.Contains("y" + y))],
+				Tags = [.. tokenLookup.Tags.Where(tokens.Contains)],
+				Genres = [.. tokenLookup.Genres.Where(tokens.Contains)],
+				Flags = [.. tokenLookup.Flags.Where(tokens.Contains)],
 				MovieIds = tokens.ToIdList('m'),
 				Games = tokens.ToIdList('g'),
 				GameGroups = tokens.ToIdListPrefix("group"),
-				Authors = tokens
-					.Where(t => t.Contains("author", StringComparison.InvariantCultureIgnoreCase))
-					.Select(t => t.ToLower().Replace("author", ""))
-					.Select(t => int.TryParse(t, out var temp) ? temp : (int?)null)
-					.Where(t => t.HasValue)
-					.Select(t => t!.Value)
-					.ToList()
+				Authors = [.. tokens
+						.Where(t => t.Contains("author", StringComparison.InvariantCultureIgnoreCase))
+						.Select(t => t.ToLower().Replace("author", ""))
+						.Select(t => int.TryParse(t, out var temp) ? temp : (int?)null)
+						.Where(t => t.HasValue)
+						.Select(t => t!.Value)
+				]
 			};
 		}
 	}

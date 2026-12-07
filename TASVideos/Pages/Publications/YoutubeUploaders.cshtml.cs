@@ -23,11 +23,11 @@ public class YoutubeUploadersModel(ApplicationDbContext db, IYoutubeSync youtube
 			})
 			.ToListAsync();
 
-		Videos = raw
+		Videos = [.. raw
 			.Where(r => youtubeSync.IsYoutubeUrl(r.Url))
 			.Select(u => new YoutubeEntry(u.PublicationId, u.Title, youtubeSync.VideoId(u.Url!), u.IsObsolete))
 			.Distinct()
-			.ToList();
+		];
 
 		SetChannelTitlesFromCache(Videos);
 

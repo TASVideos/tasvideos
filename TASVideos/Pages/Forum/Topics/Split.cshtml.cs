@@ -85,10 +85,10 @@ public class SplitModel(
 				return Page();
 			}
 
-			postsToSplit = topic.ForumPosts
-				.Where(p => p.Id == splitOnPost.Id
-					|| p.CreateTimestamp > splitOnPost.CreateTimestamp)
-				.ToList();
+			postsToSplit = [.. topic.ForumPosts
+					.Where(p => p.Id == splitOnPost.Id
+						|| p.CreateTimestamp > splitOnPost.CreateTimestamp)
+			];
 		}
 
 		var newTopic = db.ForumTopics.Add(new ForumTopic

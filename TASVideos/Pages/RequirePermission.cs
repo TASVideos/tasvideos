@@ -12,7 +12,7 @@ public class RequirePermissionAttribute : RequireBase, IAsyncPageFilter
 	public RequirePermissionAttribute(bool matchAny, params PermissionTo[] requiredPermissions)
 	{
 		MatchAny = matchAny;
-		RequiredPermissions = requiredPermissions.ToHashSet();
+		RequiredPermissions = [.. requiredPermissions];
 	}
 
 	public bool MatchAny { get; }

@@ -3,7 +3,7 @@
 @{
 	var authors = Model.NewbieAuthors.Any() && !Model.MarkNewbies
 		? Model.NewbieAuthors
-		: Model.Publications.SelectMany(p => p.Authors).Distinct().ToList();
+		: [.. Model.Publications.SelectMany(p => p.Authors).Distinct()];
 
 	var authorsWithPubs = authors.Select(author => new
 	{

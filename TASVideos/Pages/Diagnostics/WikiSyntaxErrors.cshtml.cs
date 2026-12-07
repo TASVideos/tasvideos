@@ -14,21 +14,23 @@ public class WikiSyntaxErrorsModel(ApplicationDbContext db) : BasePageModel
 			.ThatAreCurrent()
 			.Select(p => new { p.PageName, p.Markup })
 			.ToListAsync();
-		Rows = pages
-			.Select(p => new
-			{
-				p,
-				err = Util.ParsePageForErrors(p.Markup)
-			})
-			.Where(a => a.err is not null)
-			.Select(a => new Row
-			{
-				PageName = a.p.PageName,
-				Markup = a.p.Markup,
-				ErrorLocation = a.err!.TextLocation,
-				ErrorMessage = a.err.Message
-			})
-			.ToList();
+		Rows =
+		[
+			.. pages
+				.Select(p => new
+				{
+					p,
+					err = Util.ParsePageForErrors(p.Markup)
+				})
+				.Where(a => a.err is not null)
+				.Select(a => new Row
+				{
+					PageName = a.p.PageName,
+					Markup = a.p.Markup,
+					ErrorLocation = a.err!.TextLocation,
+					ErrorMessage = a.err.Message
+				})
+		];
 	}
 
 	public class Row

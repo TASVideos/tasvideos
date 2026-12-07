@@ -47,16 +47,14 @@ internal class PublicationHistory(ApplicationDbContext db) : IPublicationHistory
 		// Realistically, no publication history is going to be large enough to cause a major problem
 		foreach (var pub in publications)
 		{
-			pub.ObsoleteList = publications.Where(p => p.ObsoletedById == pub.Id).ToList();
+			pub.ObsoleteList = [.. publications.Where(p => p.ObsoletedById == pub.Id)];
 		}
 
 		return new PublicationHistoryGroup
 		{
 			GameId = gameId,
 			GameDisplayName = game.DisplayName,
-			Goals = publications
-				.Where(p => !p.ObsoletedById.HasValue)
-				.ToList()
+			Goals = [.. publications.Where(p => !p.ObsoletedById.HasValue)]
 		};
 	}
 

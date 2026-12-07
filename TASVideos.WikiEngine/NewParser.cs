@@ -958,7 +958,7 @@ public partial class NewParser
 			var splitByWord = filteredText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 			var titleCased = splitByWord.Select(s => s.Length > 0 ? char.ToUpperInvariant(s[0]) + s.ToLowerInvariant()[1..] : "");
 
-			var id = GeneratePossibleIds(titleCased.ToList()).First(s => !ids.Contains(s));
+			var id = GeneratePossibleIds([.. titleCased]).First(s => !ids.Contains(s));
 			ids.Add(id);
 			h.Attributes.Add("id", id);
 		}

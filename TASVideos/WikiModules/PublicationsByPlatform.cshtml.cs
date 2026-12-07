@@ -51,25 +51,22 @@ public class PublicationsByPlatform(ApplicationDbContext db) : WikiViewComponent
 			})
 			.ToListAsync();
 
-		PlatformPublicationList = PlatformPublicationList // merge platforms and flags
-			.Concat(flagPublications)
-			.GroupBy(p => p.Platform)
-			.OrderBy(g => g.Key, StringComparer.InvariantCultureIgnoreCase)
-			.Select(g => new PlatformPublications
-			{
-				Platform = g.Key,
-				PlatformCode = g.First().PlatformCode,
-				Groupings = g
-					.SelectMany(p => p.Groupings)
-					.ToList()
-			})
-			.ToList();
+		PlatformPublicationList = [.. PlatformPublicationList // merge platforms and flags
+				.Concat(flagPublications)
+				.GroupBy(p => p.Platform)
+				.OrderBy(g => g.Key, StringComparer.InvariantCultureIgnoreCase)
+				.Select(g => new PlatformPublications
+				{
+					Platform = g.Key,
+					PlatformCode = g.First().PlatformCode,
+					Groupings = [.. g.SelectMany(p => p.Groupings)]
+				})
+		];
 
-		AllGroupings = PlatformPublicationList
-			.SelectMany(p => p.Groupings.Select(c => c.Link))
-			.Distinct()
-			.OrderBy(g => g, StringComparer.InvariantCultureIgnoreCase)
-			.ToList();
+		AllGroupings = [.. PlatformPublicationList
+				.SelectMany(p => p.Groupings.Select(c => c.Link))
+				.Distinct()
+				.OrderBy(g => g, StringComparer.InvariantCultureIgnoreCase)];
 
 		var swapPosition = 0;
 		foreach (var o in order)

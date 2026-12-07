@@ -3,9 +3,7 @@ using System.Reflection;
 
 namespace TASVideos.Core;
 
-public class PageOf<T>(IEnumerable<T> items, PagingModel request) : PageOf<T, PagingModel>(items, request)
-{
-}
+public class PageOf<T>(IEnumerable<T> items, PagingModel request) : PageOf<T, PagingModel>(items, request);
 
 public class PageOf<TItem, TRequest>(IEnumerable<TItem> items, TRequest request) : IPaged<TRequest>, IEnumerable<TItem>
 	where TRequest : IRequest

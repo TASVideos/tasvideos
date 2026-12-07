@@ -139,12 +139,15 @@ public class IndexModel(ApplicationDbContext db) : BasePageModel
 		{
 			PostId = request.PostId,
 			IsTopicLocked = updatedPost.Topic!.IsLocked,
-			Reactions = updatedPost.Reactions.Select(r => new ReactionSummary.Entry()
-			{
-				UserName = r.User!.UserName,
-				Reaction = r.Reaction,
-				Date = r.LastUpdateTimestamp
-			}).ToList(),
+			Reactions =
+			[
+				.. updatedPost.Reactions.Select(r => new ReactionSummary.Entry
+				{
+					UserName = r.User!.UserName,
+					Reaction = r.Reaction,
+					Date = r.LastUpdateTimestamp
+				})
+			],
 		});
 	}
 

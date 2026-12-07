@@ -23,11 +23,11 @@ public static partial class Builtins
 		{
 			// literal | escape
 			case "|":
-				return new[] { new Text(charStart, "|") { CharEnd = charEnd } };
+				return [new Text(charStart, "|") { CharEnd = charEnd }];
 
 			// literal : escape (for inside dd/dt)
 			case ":":
-				return new[] { new Text(charStart, ":") { CharEnd = charEnd } };
+				return [new Text(charStart, ":") { CharEnd = charEnd }];
 			case "expr:UserGetWikiName":
 				return MakeModuleInternal(charStart, charEnd, "UserGetWikiName");
 		}
@@ -62,10 +62,9 @@ public static partial class Builtins
 		[
 			new Text(charStart, "[") { CharEnd = charStart },
 			new Element(charStart, "a", [Attr("id", n)], []) { CharEnd = charStart },
-			new Element(charStart, "a", [Attr("href", "#r" + n)], new[]
-			{
-				new Text(charStart, n) { CharEnd = charEnd }
-			})
+			new Element(charStart, "a", [Attr("href", "#r" + n)], [
+					new Text(charStart, n) { CharEnd = charEnd }
+				])
 			{ CharEnd = charEnd },
 			new Text(charEnd, "]") { CharEnd = charEnd }
 		];
@@ -81,10 +80,9 @@ public static partial class Builtins
 				"sup",
 				[
 					new Text(charStart, "[") { CharEnd = charStart },
-					new Element(charStart, "a", [Attr("href", "#" + n)], new[]
-					{
-						new Text(charStart, n) { CharEnd = charEnd }
-					})
+					new Element(charStart, "a", [Attr("href", "#" + n)], [
+							new Text(charStart, n) { CharEnd = charEnd }
+						])
 					{ CharEnd = charEnd },
 					new Text(charEnd, "]") { CharEnd = charEnd }
 				])

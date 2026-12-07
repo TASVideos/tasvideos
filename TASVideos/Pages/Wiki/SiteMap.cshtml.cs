@@ -5,19 +5,20 @@ namespace TASVideos.Pages.Wiki;
 [RequirePermission(PermissionTo.EditWikiPages)]
 public class SiteMapModel(ApplicationDbContext db) : BasePageModel
 {
-	private static readonly List<SiteMapEntry> CorePages = Assembly
-		.GetAssembly(typeof(SiteMapModel))
-		!.GetTypes()
-		.Where(type => typeof(BasePageModel).IsAssignableFrom(type))
-		.Where(type => type != typeof(BasePageModel))
-		.Select(t => new SiteMapEntry(
-			t.Namespace
-				?.Replace("TASVideos.Pages.", "")
-				.Replace(".", "/") + "/"
+	private static readonly List<SiteMapEntry> CorePages = [
+		.. Assembly
+			.GetAssembly(typeof(SiteMapModel))
+			!.GetTypes()
+			.Where(type => typeof(BasePageModel).IsAssignableFrom(type))
+			.Where(type => type != typeof(BasePageModel))
+			.Select(t => new SiteMapEntry(
+				t.Namespace
+					?.Replace("TASVideos.Pages.", "")
+					.Replace(".", "/") + "/"
 				+ t.Name.Replace("Model", ""),
-			false,
-			AccessRestriction(t)))
-		.ToList();
+				false,
+				AccessRestriction(t)))
+	];
 
 	public List<SiteMapEntry> Map { get; set; } = [];
 
@@ -29,10 +30,12 @@ public class SiteMapModel(ApplicationDbContext db) : BasePageModel
 			.Select(w => w.PageName)
 			.ToList();
 
-		Map = CorePages.Concat(wikiPages
-			.Distinct()
-			.Select(p => new SiteMapEntry(p, true, "Anonymous")))
-			.ToList();
+		Map = [
+			.. CorePages,
+			.. wikiPages
+				.Distinct()
+				.Select(p => new SiteMapEntry(p, true, "Anonymous"))
+		];
 	}
 
 	private static string AccessRestriction(MemberInfo type)

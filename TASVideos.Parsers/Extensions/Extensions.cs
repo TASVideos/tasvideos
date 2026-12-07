@@ -246,6 +246,6 @@ internal static class Extensions
 			}
 		}
 
-		return (header.ToArray(), frames);
+		return ([.. header], frames);
 	}
 }

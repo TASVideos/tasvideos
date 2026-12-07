@@ -10,11 +10,13 @@ public class CustomLocalizationMiddleware(RequestDelegate next)
 		{
 			if (!cache.TryGetValue(CacheKeys.UsersWithCustomLocale, out HashSet<string> usersWithCustomLocale))
 			{
-				usersWithCustomLocale = (await db.Users
-					.ThatHaveCustomLocale()
-					.Select(u => u.UserName)
-					.ToListAsync())
-					.ToHashSet();
+				usersWithCustomLocale =
+				[
+					.. await db.Users
+						.ThatHaveCustomLocale()
+						.Select(u => u.UserName)
+						.ToListAsync()
+				];
 				cache.Set(CacheKeys.UsersWithCustomLocale, usersWithCustomLocale, Durations.OneYear);
 			}
 

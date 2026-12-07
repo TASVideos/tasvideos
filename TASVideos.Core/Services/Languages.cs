@@ -42,9 +42,10 @@ internal class Languages(ApplicationDbContext db, IWikiPages wikiPages, ICacheSe
 			languages.Add(new LanguagePage("EN", "English", subPage));
 		}
 
-		languages.AddRange((await AvailableLanguages())
+		languages.AddRange([
+			.. (await AvailableLanguages())
 			.Select(l => new LanguagePage(l.Code, l.DisplayName, l.Code + "/" + subPage))
-			.ToList());
+		]);
 
 		if (!languages.Any())
 		{

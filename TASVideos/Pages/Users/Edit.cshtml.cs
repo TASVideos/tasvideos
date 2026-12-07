@@ -57,7 +57,7 @@ public class EditModel(
 
 		UserToEdit = userToEdit;
 		var roles = await roleService.GetAllRolesUserCanAssign(User.GetUserId(), UserToEdit.SelectedRoles);
-		AvailableRoles = roles.ToDropDown().ToList();
+		AvailableRoles = [.. roles.ToDropDown()];
 		return Page();
 	}
 
@@ -66,7 +66,7 @@ public class EditModel(
 		var roles = await roleService.GetAllRolesUserCanAssign(User.GetUserId(), UserToEdit.SelectedRoles);
 		if (!ModelState.IsValid)
 		{
-			AvailableRoles = roles.ToDropDown().ToList();
+			AvailableRoles = [.. roles.ToDropDown()];
 			return Page();
 		}
 

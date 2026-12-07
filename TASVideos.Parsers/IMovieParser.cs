@@ -19,12 +19,13 @@ public interface IMovieParser
 internal sealed class MovieParser : IMovieParser
 {
 	private static readonly ICollection<Type> ParserTypes =
-		typeof(IParser).Assembly
+	[
+		.. typeof(IParser).Assembly
 			.GetTypes()
 			.Where(t => typeof(IParser).IsAssignableFrom(t))
 			.Where(t => t != typeof(IParser))
 			.Where(t => t.GetCustomAttributes().OfType<FileExtensionAttribute>().Any())
-			.ToList();
+	];
 
 	public IEnumerable<string> SupportedMovieExtensions => ParserTypes
 		.Select(t => "." + (t.GetCustomAttribute(typeof(FileExtensionAttribute)) as FileExtensionAttribute)

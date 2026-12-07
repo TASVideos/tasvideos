@@ -10,17 +10,19 @@ namespace TASVideos.WikiModules;
 [WikiModule(ModuleNames.BrokenLinks)]
 public class BrokenLinks(ApplicationDbContext db, IWikiPages wikiPages) : WikiViewComponent
 {
-	private static readonly List<PageEntry> CorePages = Assembly
-		.GetAssembly(typeof(SiteMapModel))
-		!.GetTypes()
-		.Where(type => typeof(BasePageModel).IsAssignableFrom(type))
-		.Where(type => type != typeof(BasePageModel))
-		.Select(t => new PageEntry(
-			t.Namespace?.Replace("TASVideos.Pages.", "")
+	private static readonly List<PageEntry> CorePages =
+	[
+		.. Assembly
+			.GetAssembly(typeof(SiteMapModel))
+			!.GetTypes()
+			.Where(type => typeof(BasePageModel).IsAssignableFrom(type))
+			.Where(type => type != typeof(BasePageModel))
+			.Select(t => new PageEntry(
+				t.Namespace?.Replace("TASVideos.Pages.", "")
 					.Replace(".", "/") + "/"
 				+ t.Name.Replace("Model", ""),
-			t.GetProperties().Any(p => p.HasAttribute<FromRouteAttribute>())))
-		.ToList();
+				t.GetProperties().Any(p => p.HasAttribute<FromRouteAttribute>())))
+	];
 
 	public List<WikiPageReferral> Links { get; set; } = [];
 
@@ -87,9 +89,7 @@ public class BrokenLinks(ApplicationDbContext db, IWikiPages wikiPages) : WikiVi
 			}
 		}
 
-		return filtered
-			.Where(f => !existingRevisionLinks.Contains(f.Referral))
-			.ToList();
+		return [.. filtered.Where(f => !existingRevisionLinks.Contains(f.Referral))];
 	}
 
 	private record PageEntry(string Name, bool HasRoute);

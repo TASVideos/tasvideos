@@ -29,7 +29,7 @@ public class StringListTagHelper : TagHelper
 		output.Content.AppendHtml("<div class='string-list-container'>");
 
 		var stringList = (AspFor.Model as IEnumerable<string>)?.ToList() ?? [];
-		stringList = stringList.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
+		stringList = [.. stringList.Where(s => !string.IsNullOrWhiteSpace(s))];
 
 		// We need at least one line to clone, todo: refactor so this doesn't force the server side to strip out empty strings
 		if (stringList.Count == 0)

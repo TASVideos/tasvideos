@@ -38,10 +38,10 @@ public class AddEditPollModel(ApplicationDbContext db, IForumPostService forumPo
 				MultiSelect = topic.Poll.MultiSelect,
 				Question = topic.Poll.Question,
 				CloseDate = topic.Poll.CloseDate,
-				PollOptions = topic.Poll.PollOptions
+				PollOptions = [.. topic.Poll.PollOptions
 					.OrderBy(o => o.Ordinal)
 					.Select(o => o.Text)
-					.ToList(),
+				],
 				HasVotes = topic.Poll.PollOptions.SelectMany(o => o.Votes).Any()
 			};
 

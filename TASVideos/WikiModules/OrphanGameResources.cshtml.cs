@@ -24,9 +24,7 @@ public class OrphanGameResources(ApplicationDbContext db) : WikiViewComponent
 			.Distinct()
 			.ToListAsync();
 
-		Pages = Pages
-			.Where(p => !gamePages.Contains(p))
-			.ToList();
+		Pages = [.. Pages.Where(p => !gamePages.Contains(p))];
 
 		return View();
 	}

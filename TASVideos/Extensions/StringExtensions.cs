@@ -21,11 +21,11 @@ public static class StringExtensions
 		/// <param name="suffix">The suffix (case in-sensitive) to parse.</param>
 		/// <returns>A list of ints that were parsed from the list.</returns>
 		public ICollection<int> ToIdList(char suffix)
-			=> source
-				.Where(t => t.ToLower().EndsWith(char.ToLower(suffix)))
-				.Where(t => int.TryParse(t[..^1], out var unused))
-				.Select(t => int.Parse(t[..^1]))
-				.ToList();
+			=> [.. source
+					.Where(t => t.ToLower().EndsWith(char.ToLower(suffix)))
+					.Where(t => int.TryParse(t[..^1], out var unused))
+					.Select(t => int.Parse(t[..^1]))
+			];
 
 		/// <summary>
 		/// Converts string lists such as [Group1, Group2] to [1, 2].
@@ -33,11 +33,11 @@ public static class StringExtensions
 		/// <param name="prefix">The suffix (case in-sensitive) to parse.</param>
 		/// <returns>A list of ints that were parsed from the list.</returns>
 		public ICollection<int> ToIdListPrefix(string prefix)
-			=> source
-				.Where(t => t.StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase))
-				.Select(s => s.Replace(prefix, ""))
-				.Where(t => int.TryParse(t, out var unused))
-				.Select(int.Parse)
-				.ToList();
+			=> [.. source
+					.Where(t => t.StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase))
+					.Select(s => s.Replace(prefix, ""))
+					.Where(t => int.TryParse(t, out var unused))
+					.Select(int.Parse)
+			];
 	}
 }

@@ -20,10 +20,11 @@ public class GameSubPages(ApplicationDbContext db) : WikiViewComponent
 			.Select(wp => wp.PageName)
 			.ToListAsync();
 
-		Pages = systems
-			.Join(pages, s => s.Code, wp => wp.Split('/').Last(), (s, _) => s)
-			.Select(s => new Entry(s.Code, s.DisplayName, "GameResources/" + s.Code))
-			.ToList();
+		Pages = [..
+			systems
+				.Join(pages, s => s.Code, wp => wp.Split('/').Last(), (s, _) => s)
+				.Select(s => new Entry(s.Code, s.DisplayName, "GameResources/" + s.Code))
+		];
 
 		return View();
 	}

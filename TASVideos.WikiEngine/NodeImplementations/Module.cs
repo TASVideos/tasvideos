@@ -146,6 +146,6 @@ public class Module : INode
 
 		Parameters.TryGetValue("displaytext", out var displayText);
 		Parameters.TryGetValue("href", out var href);
-		return new[] { new Text(CharStart, displayText ?? href?[1..] ?? "") { CharEnd = CharEnd } };
+		return [new Text(CharStart, displayText ?? href?[1..] ?? "") { CharEnd = CharEnd }];
 	}
 }

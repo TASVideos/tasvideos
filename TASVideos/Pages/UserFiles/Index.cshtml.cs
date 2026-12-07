@@ -24,31 +24,34 @@ public class IndexModel(ApplicationDbContext db, IExternalMediaPublisher publish
 				g.DisplayName,
 				g.UserFiles.Select(uf => uf.UploadTimestamp).ToList()))
 			.ToListAsync();
-		GroupedGames = gamesWithMovies
-			.GroupBy(g =>
-			{
-				var c = g.GameName[..1].Normalize(NormalizationForm.FormD)[0]; // first char w/o diacritics (with apologies to non-English languages)
-				return char.IsAscii(c)
-					? char.IsAsciiLetterOrDigit(c)
-						? char.IsAsciiDigit(c)
-							? '#'
-							: char.ToUpperInvariant(c)
-						: '@'
-					: '?';
-			})
-			.Select(grouping => (
-				grouping.Key switch
+		GroupedGames = [
+			.. gamesWithMovies
+				.GroupBy(g =>
 				{
-					'?' => "zz-unk",
-					'@' => "zz-sym",
-					'#' => "zz-num",
-					_ => grouping.Key.ToString(),
-				},
-				grouping.Key.ToString(),
-				grouping.AsEnumerable()
-			))
-			.OrderBy(tuple => tuple.Item1)
-			.ToList();
+					var c = g.GameName[..1]
+						.Normalize(NormalizationForm.FormD)
+						[0]; // first char w/o diacritics (with apologies to non-English languages)
+					return char.IsAscii(c)
+						? char.IsAsciiLetterOrDigit(c)
+							? char.IsAsciiDigit(c)
+								? '#'
+								: char.ToUpperInvariant(c)
+							: '@'
+						: '?';
+				})
+				.Select(grouping => (
+					grouping.Key switch
+					{
+						'?' => "zz-unk",
+						'@' => "zz-sym",
+						'#' => "zz-num",
+						_ => grouping.Key.ToString(),
+					},
+					grouping.Key.ToString(),
+					grouping.AsEnumerable()
+				))
+				.OrderBy(tuple => tuple.Item1)
+		];
 		UncatalogedFiles = await db.UserFiles
 			.Where(uf => uf.GameId == null)
 			.ThatArePublic()

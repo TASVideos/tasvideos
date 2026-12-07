@@ -185,7 +185,7 @@ public partial class Element : INodeWithChildren
 	public INode Clone()
 	{
 		var ret = (Element)MemberwiseClone();
-		ret.Children = Children.Select(c => c.Clone()).ToList();
+		ret.Children = [.. Children.Select(c => c.Clone())];
 		ret.Attributes = new Dictionary<string, string>(Attributes);
 		return ret;
 	}
@@ -248,9 +248,9 @@ public partial class Element : INodeWithChildren
 		}
 
 		var ret = (Element)MemberwiseClone();
-		ret.Children = children.ToList();
+		ret.Children = [.. children];
 		ret.Attributes = new Dictionary<string, string>(Attributes);
-		return new[] { ret };
+		return [ret];
 	}
 
 	[GeneratedRegex("^[a-z0-9]+$")]

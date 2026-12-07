@@ -16,3 +16,4 @@ public interface IWikiPage
 	bool MinorEdit { get; }
 }
 
+

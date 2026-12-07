@@ -6,7 +6,7 @@
 			.Select(group => new MovieChangeLog.HistoryEntry
 			{
 				Date = group.Key,
-				Pubs = group.SelectMany(item => item.Pubs).Distinct().ToList()
+				Pubs = [.. group.SelectMany(item => item.Pubs).Distinct()]
 			}).ToList();
 }
 

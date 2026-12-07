@@ -73,10 +73,10 @@ public class FirstEditionTas(ApplicationDbContext db) : WikiViewComponent
 			.ToListAsync();
 
 		// If multiple first editions in the same year, go with the first
-		Movies = pubs
+		Movies = [.. pubs
 			.GroupBy(g => new { g.GameId })
 			.Select(g => g.OrderBy(gg => gg.Date).First())
-			.ToList();
+		];
 
 		return View();
 	}

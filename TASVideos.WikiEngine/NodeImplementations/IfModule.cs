@@ -55,7 +55,7 @@ public class IfModule(int charStart, string condition) : INodeWithChildren
 	public INode Clone()
 	{
 		var ret = (IfModule)MemberwiseClone();
-		ret.Children = Children.Select(c => c.Clone()).ToList();
+		ret.Children = [.. Children.Select(c => c.Clone())];
 		return ret;
 	}
 

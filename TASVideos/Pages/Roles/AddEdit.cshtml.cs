@@ -63,13 +63,15 @@ public class AddEditModel(ApplicationDbContext db, IRoleService roleService, IEx
 			return Page();
 		}
 
-		Role.RelatedLinks = Role.RelatedLinks.Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
+		Role.RelatedLinks = [.. Role.RelatedLinks.Where(l => !string.IsNullOrWhiteSpace(l))];
 		if (!ModelState.IsValid)
 		{
-			AvailableAssignablePermissions = Role.SelectedPermissions
-				.Cast<PermissionTo>()
-				.ToDropDown()
-				.ToList();
+			AvailableAssignablePermissions =
+			[
+				.. Role.SelectedPermissions
+					.Cast<PermissionTo>()
+					.ToDropDown()
+			];
 
 			return Page();
 		}

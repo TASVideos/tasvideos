@@ -9,10 +9,12 @@ namespace TASVideos.TagHelpers;
 [HtmlTargetElement("sortable-table-head", TagStructure = TagStructure.WithoutEndTag, Attributes = "sorting,model-type")]
 public class SortableTableHeadTagHelper : TagHelper
 {
-	private static readonly List<string> SortingProperties = typeof(ISortable)
-		.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-		.Select(p => p.Name)
-		.ToList();
+	private static readonly List<string> SortingProperties =
+	[
+		.. typeof(ISortable)
+			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+			.Select(p => p.Name)
+	];
 
 	[HtmlAttributeNotBound]
 	[ViewContext]

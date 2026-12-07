@@ -31,15 +31,15 @@ public partial class WikiMarkup
 		public override IList<int> Convert(string? input)
 		{
 			input ??= "";
-			return input.Split(',')
-				.Select(s =>
-				{
-					var b = int.TryParse(s, out var i);
-					return new { b, i };
-				})
-				.Where(a => a.b)
-				.Select(a => a.i)
-				.ToList();
+			return [.. input.Split(',')
+					.Select(s =>
+					{
+						var b = int.TryParse(s, out var i);
+						return new { b, i };
+					})
+					.Where(a => a.b)
+					.Select(a => a.i)
+			];
 		}
 	}
 
