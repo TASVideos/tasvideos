@@ -76,7 +76,7 @@ internal class Lmp : Parser, IParser
 			return false;
 		}
 
-		var playerOneAddress = 3;
+		const int playerOneAddress = 3;
 		var players = 0;
 		for (var i = 0; i < Maxplayers; i++)
 		{
@@ -112,7 +112,7 @@ internal class Lmp : Parser, IParser
 			return false;
 		}
 
-		var playerOneAddress = 9;
+		const int playerOneAddress = 9;
 		var players = 0;
 		for (var i = 0; i < Maxplayers; i++)
 		{
@@ -148,7 +148,7 @@ internal class Lmp : Parser, IParser
 			return false;
 		}
 
-		var playerOneAddress = 0x4D;
+		const int playerOneAddress = 0x4D;
 		var players = 0;
 		for (var i = 0; i < Maxplayers; i++)
 		{
@@ -184,7 +184,7 @@ internal class Lmp : Parser, IParser
 			return false;
 		}
 
-		var playerOneAddress = 10;
+		const int playerOneAddress = 10;
 		var players = 0;
 		for (var i = 0; i < 4; i++)
 		{
@@ -220,7 +220,7 @@ internal class Lmp : Parser, IParser
 			return false;
 		}
 
-		var playerOneAddress = 3;
+		const int playerOneAddress = 3;
 		var players = 0;
 		for (var i = 0; i < Maxplayers; i++)
 		{
@@ -251,7 +251,7 @@ internal class Lmp : Parser, IParser
 			return false;
 		}
 
-		var playerOneAddress = 3;
+		const int playerOneAddress = 3;
 		var players = 0;
 		for (var i = 0; i < Maxplayers; i++)
 		{
@@ -284,7 +284,7 @@ internal class Lmp : Parser, IParser
 			return false;
 		}
 
-		var playerOneAddress = 3;
+		const int playerOneAddress = 3;
 		var players = 0;
 		for (var i = 0; i < Maxplayers * 2; i++)
 		{
@@ -322,7 +322,7 @@ internal class Lmp : Parser, IParser
 			return false;
 		}
 
-		var playerOneAddress = 8;
+		const int playerOneAddress = 8;
 		var players = 0;
 		for (var i = 0; i < Maxplayers * 2; i++)
 		{

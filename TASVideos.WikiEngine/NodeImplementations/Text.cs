@@ -43,7 +43,7 @@ public class Text(int charStart, string content) : INode
 		sb.Append(Content);
 		if (sb.Length > SiteGlobalConstants.MetaDescriptionLength)
 		{
-			int endIndex = SiteGlobalConstants.MetaDescriptionLength - 1;
+			const int endIndex = SiteGlobalConstants.MetaDescriptionLength - 1;
 			sb.Remove(endIndex, sb.Length - endIndex);
 			sb.Append('…');
 		}
