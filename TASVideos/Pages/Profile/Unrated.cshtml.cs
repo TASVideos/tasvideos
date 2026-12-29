@@ -19,7 +19,6 @@ public class UnratedModel(ApplicationDbContext db) : BasePageModel
 			.Select(p => new UnratedMovie
 			{
 				Id = p.Id,
-				SystemCode = p.System!.Code,
 				Title = p.Title,
 				Frames = p.Frames,
 				FrameRate = p.SystemFrameRate != null ? p.SystemFrameRate.FrameRate : 60,
@@ -43,9 +42,6 @@ public class UnratedModel(ApplicationDbContext db) : BasePageModel
 
 		[Sortable]
 		public DateTime Date { get; init; }
-
-		[Sortable]
-		public string SystemCode { get; init; } = "";
 
 		[Sortable]
 		public string Title { get; init; } = "";
