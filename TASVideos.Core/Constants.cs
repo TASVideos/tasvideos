@@ -62,6 +62,7 @@ public static class SystemWiki
 	public const string PlayersHeader = "System/PlayersHeader";
 	public const string RejectionReasonsHeader = "System/RejectionReasonsHeader";
 	public const string SearchTerms = "System/SearchTerms";
+	public const string SloganList = "System/SloganList";
 	public const string SubmissionDefaultMessage = "System/SubmissionDefaultMessage";
 	public const string SubmissionHeader = "System/SubmissionHeader";
 	public const string SubmissionImportant = "System/SubmissionImportant";

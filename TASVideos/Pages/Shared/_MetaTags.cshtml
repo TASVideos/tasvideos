@@ -1,8 +1,9 @@
+@inject ISloganService SloganService
 @{
 	var model = ViewData.GetMetaTags();
 
 	var title = model.Title ?? "TASVideos";
-	var description = model.Description ?? "Tool-assisted game movies - When human skills are just not enough";
+	var description = model.Description ?? $"{await SloganService.GetRandomSubtitle()} - {await SloganService.GetRandomSlogan()}";
 	var url = model.RelativeUrl is not null
 		? Context.Request.ToBaseUrl() + model.RelativeUrl
 		: Context.Request.ToUrl();
