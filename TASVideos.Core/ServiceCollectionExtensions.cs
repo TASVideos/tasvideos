@@ -106,6 +106,7 @@ public static class ServiceCollectionExtensions
 			services.AddScoped<IUserMaintenanceLogger, UserMaintenanceLogger>();
 			services.AddScoped<IQueueService, QueueService>();
 			services.AddScoped<IUserFiles, UserFiles>();
+			services.AddScoped<ISloganService, SloganService>();
 
 			return services;
 		}
