@@ -1,3 +1,5 @@
+using TASVideos.Common;
+
 namespace TASVideos.Pages.Profile;
 
 [RequirePermission(PermissionTo.RateMovies)]
@@ -14,24 +16,55 @@ public class UnratedModel(ApplicationDbContext db) : BasePageModel
 		UnratedMovies = await db.Publications
 			.ThatAreCurrent()
 			.Where(p => p.PublicationRatings.All(pr => pr.UserId != userId))
-			.Select(p => new UnratedMovie { Id = p.Id, Title = p.Title, SystemCode = p.System!.Code, Date = p.CreateTimestamp })
+			.Select(p => new UnratedMovie
+			{
+				Id = p.Id,
+				Title = p.Title,
+				Frames = p.Frames,
+				FrameRate = p.SystemFrameRate != null ? p.SystemFrameRate.FrameRate : 60,
+				Time = p.Frames / (p.SystemFrameRate == null ? 60 : p.SystemFrameRate.FrameRate),
+				OverallRating = p.PublicationRatings
+					.Where(pr => !p.Authors.Select(a => a.UserId).Contains(pr.UserId))
+					.Where(pr => pr.User!.UseRatings)
+					.Average(pr => (double?)pr.Value),
+				RatingCount = p.PublicationRatings
+					.Where(pr => !p.Authors.Select(a => a.UserId).Contains(pr.UserId))
+					.Where(pr => pr.User!.UseRatings)
+					.Count(),
+				Date = p.CreateTimestamp,
+			})
 			.SortedPageOf(Search);
 	}
 
-	public class UnratedMovie
+	public class UnratedMovie : ITimeable
 	{
 		public int Id { get; init; }
 
 		[Sortable]
-		public string SystemCode { get; init; } = "";
+		public DateTime Date { get; init; }
 
 		[Sortable]
 		public string Title { get; init; } = "";
 
+		[TableIgnore]
+		public int Frames { get; init; }
+
+		[TableIgnore]
+		public double FrameRate { get; init; }
+
 		[Sortable]
-		public DateTime Date { get; init; }
+		[Display(Name = "Time")]
+		public double Time { get; init; }
+
+		[Sortable]
+		[Display(Name = "Overall Rating")]
+		public double? OverallRating { get; init; }
+
+		[Sortable]
+		[Display(Name = "Rating Count")]
+		public int RatingCount { get; init; }
 	}
 
-	[PagingDefaults(PageSize = 50, Sort = "Date")]
+	[PagingDefaults(PageSize = 50, Sort = "-Date")]
 	public class UnratedRequest : PagingModel;
 }
