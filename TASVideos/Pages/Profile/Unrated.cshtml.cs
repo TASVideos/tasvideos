@@ -38,6 +38,7 @@ public class UnratedModel(ApplicationDbContext db) : BasePageModel
 
 	public class UnratedMovie : ITimeable
 	{
+		[TableIgnore]
 		public int Id { get; init; }
 
 		[Sortable]
